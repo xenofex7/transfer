@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Privacy
-description: What the self-hosted transfer software stores and sends, and what this website collects. Uploads stay on the operator's server, the only outbound request is an optional version heartbeat.
+description: What the self-hosted transfer software stores and sends, and what this website collects. Uploads stay on your server, no tracking on this site.
 ---
 
 # Privacy
