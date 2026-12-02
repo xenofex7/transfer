@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} - {{ site.title }}{% else %}{{ site.title }} - {{ site.tagline }}{% endif %}</title>
+  {% seo title=false %}
+  {% include software-application.html %}
+  <meta name="theme-color" content="#121214">
+  <link rel="icon" href="{{ '/icon.png' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/icon.png' | relative_url }}">
+  <link rel="preload" href="{{ '/fonts/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/site.css' | relative_url }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="transfer home">
+        <img src="{{ '/images/logo.png' | relative_url }}" alt="transfer" width="118" height="30">
+      </a>
+      <nav>
+        <a href="{{ '/#features' | relative_url }}">Features</a>
+        <a href="{{ '/#self-hosting' | relative_url }}">Self-hosting</a>
+        <a href="{{ '/privacy.html' | relative_url }}">Privacy</a>
+        <a href="https://github.com/xenofex7/transfer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>transfer is free and open source under the <a href="https://github.com/xenofex7/transfer/blob/main/LICENSE">MIT license</a>. Based on <a href="https://github.com/dutchcoders/transfer.sh">transfer.sh</a>.</p>
+      <p>
+        <a href="https://github.com/xenofex7/transfer/issues">Support</a>
+        <a href="https://github.com/xenofex7/transfer/blob/main/SECURITY.md">Security</a>
+        <a href="{{ '/privacy.html' | relative_url }}">Privacy</a>
+        <a href="https://github.com/xenofex7/transfer/blob/main/CHANGELOG.md">Changelog</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

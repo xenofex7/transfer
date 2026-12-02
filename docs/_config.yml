@@ -1,0 +1,17 @@
+title: transfer
+tagline: Self-hosted file transfer
+description: Free, open source and self-hosted file transfer service. Upload in the browser or with curl, share one-time secrets, protect accounts with TOTP and manage everything in an admin UI. Runs as a single Docker container.
+baseurl: /transfer
+url: https://xenofex7.github.io
+lang: en
+author: xenofex7
+github:
+  repository_url: https://github.com/xenofex7/transfer
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /images/og.jpg
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap

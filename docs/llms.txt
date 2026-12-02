@@ -1,0 +1,29 @@
+---
+layout: null
+---
+# transfer
+
+> {{ site.description }}
+
+transfer is a self-hosted file transfer service written in Go, MIT licensed, distributed as a multi-arch container image (linux/amd64, linux/arm64) on GHCR. It started as a fork of dutchcoders/transfer.sh and is developed independently. Files are stored on the local filesystem of the server that runs it; there is no database and no external storage backend.
+
+## Features
+
+- Uploads from the browser (drag and drop) or with curl (`curl --upload-file`)
+- Per-upload limits via headers: `Max-Days`, `Max-Downloads`, `X-Password`
+- Two upload tiers: anonymous (small, short retention) and signed-in (large, longer retention)
+- One-time secrets, encrypted in the browser with AES-256-GCM, key in the URL fragment
+- Download previews for images, video, audio and Markdown; zip, tar and tar.gz archives of several files
+- htpasswd users, TOTP two-factor sign-in with recovery codes, revocable API tokens
+- Admin UI for files, secrets, users, settings and branding
+- Webhooks, download rate limit, IP allow and block lists
+- Optional Umami visitor analytics; anonymous daily version heartbeat that can be turned off
+
+## Links
+
+- [Website]({{ "/" | absolute_url }})
+- [Source code and README](https://github.com/xenofex7/transfer)
+- [Usage examples](https://github.com/xenofex7/transfer/blob/main/examples.md)
+- [Container image](https://github.com/xenofex7/transfer/pkgs/container/transfer)
+- [Changelog](https://github.com/xenofex7/transfer/blob/main/CHANGELOG.md)
+- [Privacy]({{ "/privacy.html" | absolute_url }})

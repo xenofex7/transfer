@@ -1,0 +1,23 @@
+{% if page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "transfer",
+  "description": {{ site.description | jsonify }},
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "File transfer",
+  "operatingSystem": "Linux (Docker, linux/amd64 and linux/arm64)",
+  "url": {{ "/" | absolute_url | jsonify }},
+  "image": {{ "/icon.png" | absolute_url | jsonify }},
+  "screenshot": {{ "/images/hero.jpg" | absolute_url | jsonify }},
+  "downloadUrl": "https://github.com/xenofex7/transfer/pkgs/container/transfer",
+  "softwareHelp": "https://github.com/xenofex7/transfer#readme",
+  "codeRepository": "https://github.com/xenofex7/transfer",
+  "programmingLanguage": "Go",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+{% endif %}
