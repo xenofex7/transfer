@@ -7,6 +7,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-03
+
+### Added
+- Show the full release date and a relative day ("today", "2 weeks ago") next to each version in the changelog dialog
+- Add a Close button to the changelog dialog footer
+
+### Changed
+- Render the changelog server-side with a dedicated parser instead of blackfriday/bluemonday; inline code stays formatted and HTML is escaped
+- Hide the changelog preamble and the Unreleased section
+- Colour the Added, Changed and Fixed group labels in the changelog dialog
+- Rename the changelog dialog title to "What's new" and give it a fixed height so it does not jump while loading
+
 ## [1.11.0] - 2026-12-03
 
 ### Added
