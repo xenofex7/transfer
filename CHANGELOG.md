@@ -7,6 +7,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
+### Added
+- Open Graph and Twitter card meta tags on download and secret pages
+- GitHub Pages landing site with SEO setup
+- gitleaks secret scanning and Renovate dependency updates for the repository
+
+### Changed
+- Serve the preview page instead of the file to link-preview bots
+- Admin and public pages now share the same design components
+- Replace the per-row buttons in the admin file table with an actions menu
+- Shorten site meta descriptions to fit search result snippets
+
+### Fixed
+- Admin file table no longer overflows, so the Expires and Links columns stay visible
+
 ## [1.9.1] - 2026-11-04
 
 ### Changed
