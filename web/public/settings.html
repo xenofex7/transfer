@@ -12,7 +12,7 @@
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
 {{template "shell-sidebar" (shell "settings" .CurrentUser .CSRFToken)}}
-      <main class="content content-narrow">
+      <main class="content">
         <header class="page-head">
           <div class="page-heading">
             <h1 class="page-title">Settings</h1>

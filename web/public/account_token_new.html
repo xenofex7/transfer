@@ -12,7 +12,7 @@
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashErr}} data-flash-error="{{.}}"{{end}}>
 {{template "shell-sidebar" (shell "account" .CurrentUser .CSRFToken)}}
-      <main class="content content-narrow">
+      <main class="content">
         <header class="page-head">
           <div class="page-heading">
             <a class="icon-btn page-back" href="/account?tab=tokens" aria-label="Back to API tokens" data-tooltip="Back to API tokens"><i data-lucide="chevron-left"></i></a>

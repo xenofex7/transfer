@@ -168,11 +168,4 @@
       form.submit();
     });
   });
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-alert]');
-    if (!btn) return;
-    e.preventDefault();
-    window.dialog.alert({ title: btn.dataset.alertTitle, message: btn.dataset.alert });
-  });
 })();

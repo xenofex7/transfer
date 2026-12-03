@@ -1116,6 +1116,14 @@ html[data-tab="secret"] #panel-secret[hidden] { display: flex; }
 .icon-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--ink); }
 .icon-btn.danger { color: var(--danger); }
 .icon-btn.danger:hover { color: var(--on-primary); background: var(--danger); border-color: var(--danger); }
+.icon-btn[aria-disabled="true"],
+.icon-btn[aria-disabled="true"]:hover {
+  color: var(--ink-mute);
+  background: transparent;
+  border-color: var(--hairline-soft);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .icon-btn svg,
 .icon-btn i[data-lucide] { width: 16px; height: 16px; }
 
@@ -1516,8 +1524,6 @@ body.sidebar-locked { overflow: hidden; }
 .tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 
 .page-back { margin-right: var(--space-xxs); align-self: center; }
-.content-narrow > .card,
-.content-narrow > .tabs { width: 100%; max-width: 720px; }
 
 @media (max-width: 767px) {
   .page-actions:has(.search-field) { width: 100%; }

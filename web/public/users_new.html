@@ -12,7 +12,7 @@
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
 {{template "shell-sidebar" (shell "users" .CurrentUser .CSRFToken)}}
-      <main class="content content-narrow">
+      <main class="content">
         <header class="page-head">
           <div class="page-heading">
             <a class="icon-btn page-back" href="/admin/users" aria-label="Back to users" data-tooltip="Back to users"><i data-lucide="chevron-left"></i></a>
