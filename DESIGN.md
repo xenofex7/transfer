@@ -250,11 +250,11 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 - **`hero`** - centered: logo (72px high, max 420px wide), hostname in `display-md`, tagline in `body-md` / `ink-mute`. One partial (`partials/public.html`, `public-hero`) for login, TOTP, 2FA and secret pages. The tagline is always the operator tagline from the settings, never a page description; what the page is for goes into the card as `card-title`. The logo links home on every page except the homepage itself.
 - **`footer-bar`** comes from the same partial (`public-footer`); only the homepage renders its own variant with the changelog trigger.
 - **Logo** - Wortmarke in `{colors.graphite-900}` im hellen Theme (`images/logo.png`), in `{colors.lime}` im dunklen (`images/logo_dark.png`, per CSS-`content`-Tausch). Gilt für Hero, Sidebar, Topbar und die Branding-Vorschau. Die Wortmarke ist die einzige Stelle, an der Limette als grosse Fläche statt als Signal steht. Ein hochgeladenes Custom-Logo wird nicht getauscht.
-- **Floating controls** - `theme-toggle` fixed top-right (`{spacing.md}` from the edges); `top-auth` cluster (13px, user name + sign-in/out link) left of it.
+- **Floating controls** (public pages only) - `theme-toggle` fixed top-right (`{spacing.md}` from the edges); `top-auth` cluster (13px, user name + sign-in/out link) left of it.
 
 ### App Shell (signed-in admin/account area)
 
-- **Sidebar left, content right.** Sidebar 256px, `{colors.surface-card}` background, 1px `{colors.hairline-soft}` right border. Top to bottom: brand row (56px, logo, hairline bottom border), nav list (flex 1, scrollable), foot block (hairline top border: username + sign-out icon, version + GitHub icon).
+- **Sidebar left, content right.** Sidebar 256px, `{colors.surface-card}` background, 1px `{colors.hairline-soft}` right border. Top to bottom: brand row (56px, logo, hairline bottom border), nav list (flex 1, scrollable), foot block (hairline top border: username + sign-out icon, version + theme toggle). The theme toggle is a `sidebar-icon-btn` with `data-theme-toggle`, cycling system / light / dark like the floating one; the shell has no floating toggle.
 - **Nav items:** Inter 14px / 500, icon 16px + label, padding 8px 12px, `{rounded.md}`. Inactive `{colors.ink-mute}`; hover `{colors.surface-soft}` + `{colors.ink}`; active = `{colors.surface-soft}` + `{colors.ink}` text, a 3px `{colors.signal}` bar on the left edge (inset 8px top and bottom, right corners `{rounded.xs}`) and the icon in `{colors.signal}`. The signal carries wayfinding as a mark, never as a fill; the solid primary stays reserved for CTAs.
 - **Content column:** max `{container.shell}` (1100px) centered, page padding `{spacing.lg}`/`{spacing.xl}`, cards stack with `{spacing.lg}` gaps.
 - **`page-head`** - One row, min-height 40px: `page-heading` (`page-title` + `page-count` on a shared baseline) left, `page-actions` right. The actions hold what acts on the page's list: a `search-field` and/or the create button (`btn-primary` with a `plus` icon and `btn-label`, e.g. "Add user", "Create token"). Pages without a list (Settings) have no actions. Mobile: a search takes the full row under the title; the create button stays next to the title, icon-only at 40 × 40px (`btn-label` hidden, `aria-label` and `data-tooltip` carry the name).
@@ -263,7 +263,7 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 - **`page-count`** - Muted count of what the page lists ("3 files", "1 user"), no hostname, no extra words. A count of zero is never shown: at zero the count disappears and the `empty-state` speaks. Pages that list nothing (Settings, Account) have no count.
 - **Partial:** every shell page renders `partials/shell.html` (`shell-sidebar` with the active nav key, `shell-end` with the shared scripts). Nav, sidebar foot and script set are never copied into a page.
 - **Mobile (< 768px):** sidebar becomes an off-canvas drawer (translateX) behind the `--overlay` scrim (50% black, theme-independent, shared with the dialog backdrop); a sticky 56px topbar carries the hamburger + logo. Close via X, overlay click or Escape.
-- **No footer bar inside the shell** - version and GitHub live in the sidebar foot.
+- **No footer bar inside the shell** - the version lives in the sidebar foot; the GitHub link only in the public `footer-bar`.
 
 ## Elevation & Depth
 

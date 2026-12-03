@@ -1,5 +1,4 @@
 {{define "shell-sidebar"}}
-  <button class="theme-toggle" type="button" aria-label="Switch theme" data-tooltip="Switch theme"><i data-lucide="monitor"></i></button>
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
       <div class="sidebar-brand">
@@ -24,7 +23,7 @@
         </div>
         <div class="sidebar-meta">
           <span class="footer-version" data-changelog>{{if build_version}}{{build_version}}{{end}}</span>
-          <a class="sidebar-icon-btn" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener" data-tooltip="Source on GitHub" aria-label="Source on GitHub"><i data-lucide="git-branch"></i></a>
+          <button class="sidebar-icon-btn" type="button" data-theme-toggle aria-label="Switch theme" data-tooltip="Switch theme"><i data-lucide="monitor"></i></button>
         </div>
       </div>
     </aside>

@@ -52,7 +52,7 @@
     window.lucide.createIcons({ nameAttr: 'data-lucide' });
   }
 
-  var btn = document.querySelector('.theme-toggle');
+  var btn = document.querySelector('.theme-toggle, [data-theme-toggle]');
   if (!btn) return;
 
   function render(theme) {
