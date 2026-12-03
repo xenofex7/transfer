@@ -201,6 +201,28 @@ func ipAddrFromRemoteAddr(s string) string {
 // as one of its acceptable media types. Quality parameters and other
 // suffixes (e.g. ";q=0.9") are ignored - this matches what the previous
 // gddo-based implementation did for our use.
+var linkPreviewAgents = []string{
+	"slackbot",
+	"facebookexternalhit",
+	"facebot",
+	"whatsapp",
+	"telegrambot",
+	"discordbot",
+	"skypeuripreview",
+	"twitterbot",
+	"linkedinbot",
+}
+
+func isLinkPreviewBot(userAgent string) bool {
+	ua := strings.ToLower(userAgent)
+	for _, agent := range linkPreviewAgents {
+		if strings.Contains(ua, agent) {
+			return true
+		}
+	}
+	return false
+}
+
 func acceptsHTML(hdr http.Header) bool {
 	for _, raw := range hdr.Values("Accept") {
 		for _, item := range strings.Split(raw, ",") {

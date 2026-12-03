@@ -63,3 +63,33 @@ func TestLockedPreviewTagsHideFileDetails(t *testing.T) {
 		}
 	}
 }
+
+func TestLinkPreviewBotsGetPreviewInsteadOfFile(t *testing.T) {
+	const slack = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)"
+	cases := []struct {
+		name, path, accept, userAgent, referer string
+		want                                   bool
+	}{
+		{"bot without html accept", "/tok/a.pdf", "*/*", slack, "", true},
+		{"bot on direct link", "/get/tok/a.pdf", "*/*", "WhatsApp/2.23.20.0", "", true},
+		{"bot on inline link", "/inline/tok/a.png", "", "TelegramBot (like TwitterBot)", "", true},
+		{"bot ua with referer", "/get/tok/a.pdf", "*/*", "WhatsApp/2.23.20.0", "https://host.example/tok/a.pdf", false},
+		{"curl", "/tok/a.pdf", "*/*", "curl/8.7.1", "", false},
+		{"browser download button", "/get/tok/a.pdf", "text/html", "Mozilla/5.0", "https://host.example/tok/a.pdf", false},
+	}
+	for _, tc := range cases {
+		req := httptest.NewRequest("GET", "https://host.example"+tc.path, nil)
+		req.Header.Set("Accept", tc.accept)
+		req.Header.Set("User-Agent", tc.userAgent)
+		if tc.referer != "" {
+			req.Header.Set("Referer", tc.referer)
+		}
+		matcher := linkPreviewRequested
+		if !strings.Contains(tc.path, "/get/") && !strings.Contains(tc.path, "/inline/") {
+			matcher = previewRequested
+		}
+		if got := matcher(req, nil); got != tc.want {
+			t.Errorf("%s: got %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

@@ -540,7 +540,7 @@ func loadEmbeddedTemplates(logger *log.Logger) {
 // downloaded.
 func previewRequested(r *http.Request, _ *mux.RouteMatch) bool {
 	if !acceptsHTML(r.Header) {
-		return false
+		return linkPreviewRequested(r, nil)
 	}
 	if r.Referer() == "" {
 		return true
@@ -550,6 +550,10 @@ func previewRequested(r *http.Request, _ *mux.RouteMatch) bool {
 		return true
 	}
 	return u.Path != r.URL.Path
+}
+
+func linkPreviewRequested(r *http.Request, _ *mux.RouteMatch) bool {
+	return r.Referer() == "" && isLinkPreviewBot(r.UserAgent())
 }
 
 // Run starts Server
@@ -666,6 +670,7 @@ func (s *Server) Run() {
 
 	r.HandleFunc("/{token}/{filename}", s.unlockHandler).Methods("POST")
 	r.Handle("/{token}/{filename}", getHandlerFn).Methods("GET")
+	r.HandleFunc("/{action:(?:download|get|inline)}/{token}/{filename}", s.previewHandler).MatcherFunc(linkPreviewRequested).Methods("GET")
 	r.Handle("/{action:(?:download|get|inline)}/{token}/{filename}", getHandlerFn).Methods("GET")
 
 	r.HandleFunc("/put/{filename}", s.uploadAuthHandler(http.HandlerFunc(s.putHandler))).Methods("PUT")
