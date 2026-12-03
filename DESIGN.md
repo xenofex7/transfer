@@ -265,7 +265,7 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 | Soft hairline | 1px `{colors.hairline}` | Inputs, secondary buttons, icon buttons |
 | Card surface | `{colors.surface-card}` + 1px `{colors.hairline-soft}` | Every `card`, dropzone |
 | `{shadow.sm}` | `0 1px 2px rgba(0,0,0,0.05)` | Active category-tab inside the pill group |
-| `{shadow.md}` | `0 4px 12px rgba(0,0,0,0.08)` | Toast, tooltip, modal |
+| `{shadow.md}` | `0 4px 12px rgba(0,0,0,0.08)` | Toast, tooltip, modal, row menu |
 
 No heavy shadows, no neumorphism, no glassmorphism. Overlays (modal backdrop, sidebar overlay) use black at 50%.
 
@@ -275,7 +275,7 @@ No heavy shadows, no neumorphism, no glassmorphism. Overlays (modal backdrop, si
 |---|---|---|
 | `{rounded.xs}` | 4px | Reserved, currently unused |
 | `{rounded.sm}` | 6px | Tooltip, focus-ring corners |
-| `{rounded.md}` | 8px | Buttons, inputs, nav items, toasts |
+| `{rounded.md}` | 8px | Buttons, inputs, nav items, toasts, row menu |
 | `{rounded.lg}` | 12px | Cards, dropzone, modal, table wrapper |
 | `{rounded.xl}` | 16px | Reserved, currently unused |
 | `{rounded.pill}` | 9999px | Nav-pill-group and its category tabs, badges, progress bars |
@@ -329,7 +329,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`button-disabled`** (`:disabled` on every button variant) - Background and border `{colors.surface-strong}`, text `{colors.ink-mute}`, `cursor: not-allowed`, no hover change. Used while a request runs (secret create/reveal, upload options save, row delete).
 
-**`button-icon-circular`** (`.theme-toggle`, `.icon-btn`, `.upload-copy`) - 36 × 36px, `{rounded.full}`, hairline border, 16px icon in `{colors.ink-mute}`. Floating (theme toggle) on `{colors.surface}`, inline (table actions, copy) on transparent. `.icon-btn.danger` uses `{colors.danger}` and fills on hover. The toast close button uses the same shape at 24px.
+**`button-icon-circular`** (`.theme-toggle`, `.icon-btn`, `.upload-copy`) - 36 × 36px, `{rounded.full}`, hairline border, 16px icon in `{colors.ink-mute}`. Floating (theme toggle) on `{colors.surface}`, inline (row menu trigger, secret delete, copy) on transparent. `.icon-btn.danger` uses `{colors.danger}` and fills on hover. The toast close button uses the same shape at 24px.
 
 **`text-link`** (`a`, `.link`) - `{colors.link}` (lime in dark, olive in light). Links **inside running text** (`.link`, `.tier-hint a`, the dropzone "browse") are underlined at rest, offset 2px: next to `ink-mute` text the link colour alone is not a sufficient cue (olive on #66666c is 1.13:1). Standalone links (nav, footer, upload result URL, `.setup-steps` cancel) carry no underline at rest and underline on hover. `.link` is the button-as-link variant for inline actions.
 
@@ -345,7 +345,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`qr-code`** - 240px image, 12px padding, hairline border, `{rounded.md}`. Background stays white in both themes (`{colors.on-dark}`, the theme-independent white) so scanners get full contrast.
 
-**`data-table`** (`.admin-table`, `.users-table`) - `{typography.body-sm}`, cells 12px × 10px, rows divided by `{colors.hairline-soft}`, sticky header in the table-header style on `{colors.surface-soft}`. Wrapped in a `card` with zero padding and horizontal scroll. The admin file list keeps its name column flexible with an ellipsis and stacks the MIME type below the name as a muted `{typography.caption}` line (`.cell-sub`), so all columns fit the shell from 1280px up.
+**`data-table`** (`.admin-table`, `.users-table`) - `{typography.body-sm}`, cells 12px × 10px, rows divided by `{colors.hairline-soft}`, sticky header in the table-header style on `{colors.surface-soft}`. Wrapped in a `card` with zero padding and horizontal scroll. The admin file list keeps its name column flexible with an ellipsis and stacks the MIME type below the name as a muted `{typography.caption}` line (`.cell-sub`), so all columns fit the shell from 1280px up. Its row actions sit in a `row-menu`.
 
 ### Inputs & Forms
 
@@ -379,6 +379,8 @@ Stack bottom-right on desktop (`{spacing.lg}` from the edges, above the footer b
 **`dialog`** - Replaces native `confirm()` / `alert()`. Shell `modal-backdrop` + `modal`: `{colors.surface}`, hairline border, `{rounded.lg}`, `{shadow.md}`. Sizes: small (`modal-sm`, 420px) for confirmations, default (680px) for the changelog. Title `{typography.title-md}`, message `{typography.body-md}`, footer with cancel (`button-secondary`) left and action (`button-primary` or `button-danger`) right. Escape and backdrop click cancel, Tab is trapped, focus returns to the trigger. API: `dialog.confirm({...})`, `dialog.alert({...})`; forms route their submit through it with `data-confirm`.
 
 ### Tags / Badges
+
+**`row-menu`** (`.row-menu-btn`, `.row-menu`) - Bundles a table row's actions behind one `button-icon-circular` with `ellipsis-vertical` (tooltip "Actions"). Panel: `{colors.surface}`, hairline border, `{rounded.md}`, `{shadow.md}`, padding 4px, min-width 192px, fixed under the trigger and right-aligned, flips above near the bottom edge. Items: 14px icon + label in `{typography.body-sm}` / `{colors.ink}`, padding 8px, `{rounded.sm}`, hover and focus `{colors.surface-soft}`. Destructive items come last in `{colors.danger}`, behind a hairline separator. Opens with click or Arrow keys and focuses the first item; arrows, Home and End move, Escape closes and returns focus to the trigger; outside click, Tab, scroll and resize close it.
 
 **`badge-pill`** (`.users-badge`, `.heartbeat-pill`) - Background `{colors.surface-soft}` (badges sit on cards, so they need the next step up), text `{colors.ink}`, `{typography.caption}`, `{rounded.pill}`, padding 4px × 12px.
 

@@ -18,6 +18,82 @@
     });
   }
 
+  var openMenu = null;
+
+  function placeMenu(menu, trigger) {
+    var rect = trigger.getBoundingClientRect();
+    var gap = 4;
+    var left = Math.max(gap, rect.right - menu.offsetWidth);
+    var top = rect.bottom + gap;
+    if (top + menu.offsetHeight > window.innerHeight - gap) {
+      top = Math.max(gap, rect.top - gap - menu.offsetHeight);
+    }
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  }
+
+  function showMenu(trigger) {
+    var menu = trigger.nextElementSibling;
+    closeMenu(false);
+    menu.hidden = false;
+    placeMenu(menu, trigger);
+    trigger.setAttribute('aria-expanded', 'true');
+    openMenu = { menu: menu, trigger: trigger };
+    menu.querySelector('[role="menuitem"]').focus();
+  }
+
+  function closeMenu(refocus) {
+    if (!openMenu) return;
+    openMenu.menu.hidden = true;
+    openMenu.trigger.setAttribute('aria-expanded', 'false');
+    if (refocus) openMenu.trigger.focus();
+    openMenu = null;
+  }
+
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest && e.target.closest('.row-menu-btn');
+    if (trigger) {
+      if (openMenu && openMenu.trigger === trigger) closeMenu(false);
+      else showMenu(trigger);
+      return;
+    }
+    if (!openMenu) return;
+    if (e.target.closest('.row-menu-item') || !openMenu.menu.contains(e.target)) closeMenu(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var trigger = e.target.closest && e.target.closest('.row-menu-btn');
+    if (trigger && !openMenu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      showMenu(trigger);
+      return;
+    }
+    if (!openMenu) return;
+    var items = Array.prototype.slice.call(openMenu.menu.querySelectorAll('[role="menuitem"]'));
+    var at = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu(true);
+    } else if (e.key === 'Tab') {
+      closeMenu(false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(at + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(at - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    }
+  });
+
+  window.addEventListener('resize', function () { closeMenu(false); });
+  window.addEventListener('scroll', function () { closeMenu(false); }, true);
+
   // ---- copy buttons ----
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('.copy-btn');
@@ -26,13 +102,6 @@
     if (!value) return;
 
     var done = function () {
-      var prevTitle = btn.dataset.tooltip;
-      btn.dataset.tooltip = 'Copied';
-      btn.classList.add('copied');
-      setTimeout(function () {
-        btn.dataset.tooltip = prevTitle;
-        btn.classList.remove('copied');
-      }, 1200);
       if (window.toast) window.toast.neutral('Link copied');
     };
 
@@ -77,9 +146,7 @@
 
   function deleteFile(btn, url, name) {
     var row = btn.closest('tr');
-    var prevTitle = btn.dataset.tooltip;
     btn.disabled = true;
-    btn.dataset.tooltip = 'Deleting...';
 
     fetch(url, { method: 'DELETE', credentials: 'include' })
       .then(function (resp) {
@@ -93,15 +160,11 @@
           if (window.toast) window.toast.success('Deleted ' + name);
         } else {
           btn.disabled = false;
-          btn.dataset.tooltip = 'Failed (' + resp.status + ') - click to retry';
-          setTimeout(function () { btn.dataset.tooltip = prevTitle; }, 2000);
           if (window.toast) window.toast.error('Delete failed (' + resp.status + ')');
         }
       })
       .catch(function () {
         btn.disabled = false;
-        btn.dataset.tooltip = 'Network error - click to retry';
-        setTimeout(function () { btn.dataset.tooltip = prevTitle; }, 2000);
         if (window.toast) window.toast.error('Delete failed: network error');
       });
   }
