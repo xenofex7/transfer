@@ -18,7 +18,6 @@
   trigger.dataset.tooltip = 'View changelog';
 
   var cachedHTML = null;
-  var cachedVersion = null;
   var modal, backdrop, body, escListener, previous;
   var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -28,12 +27,13 @@
     backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';
     backdrop.innerHTML =
-      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+      '<div class="modal modal-changelog" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
         '<header class="modal-head">' +
-          '<h2 class="modal-title" id="modal-title">Changelog</h2>' +
+          '<h2 class="modal-title" id="modal-title">What\'s new</h2>' +
           '<button type="button" class="modal-close" aria-label="Close" data-tooltip="Close"><i data-lucide="x"></i></button>' +
         '</header>' +
         '<div class="modal-body" id="modal-body"><p class="muted">Loading...</p></div>' +
+        '<footer class="modal-actions"><button type="button" class="btn-primary" data-changelog-close>Close</button></footer>' +
       '</div>';
     document.body.appendChild(backdrop);
     modal = backdrop.querySelector('.modal');
@@ -50,6 +50,7 @@
       if (e.target === backdrop) close();
     });
     backdrop.querySelector('.modal-close').addEventListener('click', close);
+    backdrop.querySelector('[data-changelog-close]').addEventListener('click', close);
     backdrop.querySelector('.modal-close').focus();
 
     escListener = function (e) {
@@ -74,7 +75,7 @@
     document.addEventListener('keydown', escListener, true);
 
     if (cachedHTML !== null) {
-      render(cachedHTML, cachedVersion);
+      render(cachedHTML);
     } else {
       fetch('/changelog.json', { credentials: 'same-origin' })
         .then(function (r) {
@@ -83,8 +84,7 @@
         })
         .then(function (data) {
           cachedHTML = data.html || '';
-          cachedVersion = data.version || '';
-          render(cachedHTML, cachedVersion);
+          render(cachedHTML);
         })
         .catch(function (err) {
           if (!body) return;
@@ -93,13 +93,8 @@
     }
   }
 
-  function render(html, version) {
-    if (!body) return;
-    body.innerHTML = html;
-    if (version) {
-      var title = backdrop.querySelector('#modal-title');
-      if (title) title.textContent = 'Changelog - currently running ' + version;
-    }
+  function render(html) {
+    if (body) body.innerHTML = html;
   }
 
   function close() {
