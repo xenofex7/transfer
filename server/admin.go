@@ -38,14 +38,18 @@ type adminFileRow struct {
 	Protected         bool
 }
 
+const recentDeletionsVisible = 5
+
 // adminFilesData is the template context for admin.html.
 type adminFilesData struct {
 	Hostname    string
 	CurrentUser string
 	CSRFToken   string
 	Rows        []adminFileRow
-	Total       int
-	Recent      []adminDeletion
+	Total         int
+	Recent        []adminDeletion
+	RecentVisible int
+	RecentMore    int
 }
 
 // adminDeletion is a single past deletion rendered in the dashboard.
@@ -114,6 +118,8 @@ func (s *Server) adminFilesHandler(w http.ResponseWriter, r *http.Request) {
 		Total:       len(rows),
 		Recent:      s.recentDeletions(),
 	}
+	data.RecentVisible = recentDeletionsVisible
+	data.RecentMore = max(0, len(data.Recent)-recentDeletionsVisible)
 	if sess, ok := s.sessionForRequest(r); ok {
 		data.CSRFToken = csrfTokenFor(sess.ID)
 	}

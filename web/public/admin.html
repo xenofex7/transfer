@@ -97,8 +97,8 @@
               </tr>
             </thead>
             <tbody>
-              {{range .Recent}}
-              <tr>
+              {{range $i, $d := .Recent}}
+              <tr{{if ge $i $.RecentVisible}} class="row-more" hidden{{end}}>
                 <td class="cell-name" data-tooltip="{{.Filename}}">{{.Filename}}</td>
                 <td class="cell-num">{{.SizeHuman}}</td>
                 <td class="cell-meta">{{if .User}}{{.User}}{{else}}delete link{{end}}</td>
@@ -108,6 +108,11 @@
               {{end}}
             </tbody>
           </table>
+          {{if .RecentMore}}
+          <div class="card-foot">
+            <button class="show-more" type="button" aria-expanded="false" data-show-more data-more-label="More… ({{.RecentMore}})" data-less-label="Less">More… ({{.RecentMore}})</button>
+          </div>
+          {{end}}
         </section>
         {{end}}
       </main>

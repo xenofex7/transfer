@@ -357,6 +357,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 - **Row actions:** one action = one `icon-btn`, two actions = two `icon-btn`s side by side (`row-actions`), three or more = a `row-menu`. Destructive actions use `icon-btn.danger` (`trash-2`) or the last, red `row-menu` item, always behind a `dialog`.
 - **Times:** relative and written out ("just now", "5 minutes ago", "in 6 days", "never"); from 7 days on the date `TT.MM.JJJJ`. The exact `TT.MM.JJJJ HH:MM` sits in the cell's `data-tooltip`.
 - **Empty list:** no table and no header, the `empty-state` takes its place.
+- **Long secondary lists** (Recently deleted, up to 50 entries): the first 5 rows show, the rest is collapsed behind a `card-foot` (hairline top border, padding `{spacing.sm}` × `{spacing.lg}`) with a `show-more` text button, 12px `{colors.ink-mute}`, `{colors.ink}` on hover: "More… (45)" expands, "Less" collapses again (`aria-expanded`). The main list of a page is never collapsed; it has the search instead.
 
 **`empty-state`** - What is missing plus the next step, in `{typography.body-sm}` / `{colors.ink-mute}`, centered: "No files yet. Upload one on the upload page." As a standalone `card.empty-state` (padding `{spacing.xl}` × `{spacing.md}`) when a whole list is empty, as a plain `p.empty-state` inside a `table-card` when a filter matches nothing ("No files match the filter").
 

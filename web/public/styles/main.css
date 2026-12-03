@@ -1003,6 +1003,19 @@ html[data-tab="secret"] #panel-secret[hidden] { display: flex; }
 
 .table-card { padding: 0; overflow-x: auto; }
 .table-card > .card-title { padding: var(--space-lg) var(--space-lg) 0; }
+.card-foot { padding: var(--space-sm) var(--space-lg); border-top: 1px solid var(--hairline-soft); }
+.show-more {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-mute);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color var(--duration-instant) var(--easing-standard);
+}
+.show-more:hover { color: var(--ink); }
+.show-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 .empty-state {
   margin: 0;

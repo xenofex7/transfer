@@ -18,6 +18,16 @@
     });
   }
 
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-show-more]');
+    if (!btn) return;
+    var expand = btn.getAttribute('aria-expanded') !== 'true';
+    var rows = btn.closest('.table-card').querySelectorAll('.row-more');
+    for (var i = 0; i < rows.length; i++) rows[i].hidden = !expand;
+    btn.setAttribute('aria-expanded', String(expand));
+    btn.textContent = expand ? btn.dataset.lessLabel : btn.dataset.moreLabel;
+  });
+
   var openMenu = null;
 
   function placeMenu(menu, trigger) {
