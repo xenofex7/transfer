@@ -108,6 +108,10 @@ func initHTMLTemplates() *htmlTemplate.Template {
 		"shell": func(active, user, csrf string) map[string]string {
 			return map[string]string{"Active": active, "User": user, "CSRF": csrf}
 		},
+		"link_preview": func(title, description, pageURL, webAddress, hostname string) map[string]string {
+			return map[string]string{"Title": title, "Description": description, "URL": pageURL, "WebAddress": webAddress, "Hostname": hostname}
+		},
+		"absolute_url": absoluteURL,
 	}
 
 	// Templates with functions available to them
@@ -123,6 +127,18 @@ func brandingLogoURL() string {
 		return b.LogoURL()
 	}
 	return "/images/logo.png?v=" + web.Version
+}
+
+func absoluteURL(base, ref string) string {
+	b, err := url.Parse(base)
+	if err != nil {
+		return ref
+	}
+	r, err := url.Parse(ref)
+	if err != nil {
+		return ref
+	}
+	return b.ResolveReference(r).String()
 }
 
 func brandingFaviconURL() string {

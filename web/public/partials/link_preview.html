@@ -1,0 +1,11 @@
+{{define "link-preview"}}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{.Hostname}}">
+  <meta property="og:title" content="{{.Title}}">
+  <meta property="og:description" content="{{.Description}}">
+  {{- with .URL}}
+  <meta property="og:url" content="{{.}}">
+  {{- end}}
+  <meta property="og:image" content="{{absolute_url .WebAddress logo_url}}">
+  <meta name="twitter:card" content="summary">
+{{- end}}

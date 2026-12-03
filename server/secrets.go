@@ -276,14 +276,19 @@ func (s *Server) secretPageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	id := mux.Vars(r)["id"]
 
+	relativeURL, _ := url.Parse(path.Join(s.proxyPath, "secret", id))
 	data := struct {
-		Hostname  string
-		ID        string
-		Available bool
+		Hostname   string
+		WebAddress string
+		URL        string
+		ID         string
+		Available  bool
 	}{
-		Hostname:  getURL(r, s.proxyPort).Host,
-		ID:        id,
-		Available: s.secrets.Peek(id),
+		Hostname:   getURL(r, s.proxyPort).Host,
+		WebAddress: resolveWebAddress(r, s.proxyPath, s.proxyPort),
+		URL:        resolveURL(r, relativeURL, s.proxyPort),
+		ID:         id,
+		Available:  s.secrets.Peek(id),
 	}
 
 	w.Header().Set("Cache-Control", "no-store")
