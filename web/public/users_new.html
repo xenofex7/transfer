@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-default="{{theme_default}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add user &middot; {{.Hostname}}</title>
+  <link rel="icon" href="{{favicon_url}}">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{asset "/styles/main.css"}}">
+  {{theme_bootstrap}}
+</head>
+<body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
+{{template "shell-sidebar" (shell "users" .CurrentUser .CSRFToken)}}
+      <main class="content content-narrow">
+        <header class="page-head">
+          <div class="page-heading">
+            <a class="icon-btn page-back" href="/admin/users" aria-label="Back to users" data-tooltip="Back to users"><i data-lucide="chevron-left"></i></a>
+            <h1 class="page-title">Add user</h1>
+          </div>
+        </header>
+
+        <section class="card">
+          <form method="POST" action="/admin/users" autocomplete="off" novalidate>
+            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+            <div class="field">
+              <label class="field-label" for="new-username">Username</label>
+              <input id="new-username" class="field-input" name="username" type="text" maxlength="64" required pattern="[A-Za-z0-9._-]+" autocomplete="off" autofocus data-error="Only letters, digits, dots, dashes and underscores">
+              <p class="field-hint">Letters, digits, dot, dash and underscore, at most 64 characters</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="new-password">Password</label>
+              <input id="new-password" class="field-input" name="password" type="password" minlength="8" maxlength="256" required autocomplete="new-password">
+              <p class="field-hint">At least 8 characters</p>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Add user</button>
+              <a class="btn-secondary" href="/admin/users">Cancel</a>
+            </div>
+          </form>
+        </section>
+      </main>
+{{template "shell-end"}}
+</body>
+</html>

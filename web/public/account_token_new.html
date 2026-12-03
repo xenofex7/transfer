@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-default="{{theme_default}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create token &middot; {{.Hostname}}</title>
+  <link rel="icon" href="{{favicon_url}}">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{asset "/styles/main.css"}}">
+  {{theme_bootstrap}}
+</head>
+<body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashErr}} data-flash-error="{{.}}"{{end}}>
+{{template "shell-sidebar" (shell "account" .CurrentUser .CSRFToken)}}
+      <main class="content content-narrow">
+        <header class="page-head">
+          <div class="page-heading">
+            <a class="icon-btn page-back" href="/account?tab=tokens" aria-label="Back to API tokens" data-tooltip="Back to API tokens"><i data-lucide="chevron-left"></i></a>
+            <h1 class="page-title">Create token</h1>
+          </div>
+        </header>
+
+        <section class="card">
+          <p class="card-intro">Use API tokens with <code>curl</code> or the transfer CLI instead of your password. Each token can be revoked on its own.</p>
+          <form method="post" action="/account/tokens" novalidate>
+            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+            <div class="field">
+              <label class="field-label" for="token-name">Name</label>
+              <input id="token-name" class="field-input" type="text" name="name" maxlength="64" placeholder="laptop curl" required autofocus>
+            </div>
+            <div class="field">
+              <label class="field-label" for="token-days">Expires after (days)</label>
+              <input id="token-days" class="field-input" type="number" name="expires_days" min="1" max="3650" placeholder="never">
+              <p class="field-hint">Leave empty for a token that does not expire</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" type="submit">Create token</button>
+              <a class="btn-secondary" href="/account?tab=tokens">Cancel</a>
+            </div>
+          </form>
+        </section>
+      </main>
+{{template "shell-end"}}
+</body>
+</html>

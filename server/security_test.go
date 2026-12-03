@@ -223,8 +223,10 @@ func TestAdminTemplatesCarryCSRFToken(t *testing.T) {
 		h        http.HandlerFunc
 		minForms int
 	}{
-		{"/admin/users", s.adminUsersGetHandler, 5},
-		{"/admin/settings", s.adminSettingsGetHandler, 5},
+		{"/admin/users", s.adminUsersGetHandler, 4},
+		{"/admin/users/new", s.adminUsersNewHandler, 2},
+		{"/admin/settings", s.adminSettingsGetHandler, 3},
+		{"/admin/settings?tab=heartbeat", s.adminSettingsGetHandler, 2},
 	} {
 		path := page.path
 		req := httptest.NewRequest("GET", path, nil)

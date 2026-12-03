@@ -39,6 +39,7 @@ import (
 // token bound to the session ID.
 
 type accountPageData struct {
+	Tab           string
 	Hostname      string
 	CurrentUser   string
 	CSRFToken     string
@@ -86,11 +87,24 @@ func (s *Server) accountGetHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	data := s.buildAccountData(r, sess.Username)
+	s.renderAccountPage(w, r, sess.Username, "account.html")
+}
+
+func (s *Server) accountTokenNewHandler(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.sessionForRequest(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	s.renderAccountPage(w, r, sess.Username, "account_token_new.html")
+}
+
+func (s *Server) renderAccountPage(w http.ResponseWriter, r *http.Request, username, page string) {
+	data := s.buildAccountData(r, username)
 	data.Flash = consumeAuthFlash(w, r, "ok")
 	data.FlashErr = consumeAuthFlash(w, r, "err")
 	w.Header().Set("Cache-Control", "no-store")
-	if err := htmlTemplates.ExecuteTemplate(w, "account.html", data); err != nil {
+	if err := htmlTemplates.ExecuteTemplate(w, page, data); err != nil {
 		s.logger.Printf("account: render: %v", err)
 		http.Error(w, "template error", http.StatusInternalServerError)
 	}
@@ -100,9 +114,13 @@ func (s *Server) accountGetHandler(w http.ResponseWriter, r *http.Request) {
 // presentation-ready struct.
 func (s *Server) buildAccountData(r *http.Request, username string) accountPageData {
 	data := accountPageData{
+		Tab:         "security",
 		Hostname:    getURL(r, s.proxyPort).Host,
 		CurrentUser: username,
 		CSRFToken:   csrfTokenFor(readSessionCookie(r)),
+	}
+	if r.URL.Query().Get("tab") == "tokens" {
+		data.Tab = "tokens"
 	}
 	if s.userMeta == nil {
 		return data
@@ -318,7 +336,7 @@ func (s *Server) accountTokenCreatePostHandler(w http.ResponseWriter, r *http.Re
 	if days := strings.TrimSpace(r.PostForm.Get("expires_days")); days != "" {
 		n, err := strconv.Atoi(days)
 		if err != nil || n <= 0 || n > 3650 {
-			s.flashAndBackTo(w, r, "/account", "Expiry must be between 1 and 3650 days", true, "")
+			s.flashAndBackTo(w, r, "/account/tokens/new", "Expiry must be between 1 and 3650 days", true, "")
 			return
 		}
 		t := time.Now().UTC().Add(time.Duration(n) * 24 * time.Hour)
@@ -326,10 +344,11 @@ func (s *Server) accountTokenCreatePostHandler(w http.ResponseWriter, r *http.Re
 	}
 	wire, _, err := s.userMeta.CreateAPIToken(sess.Username, name, expiresAt)
 	if err != nil {
-		s.flashAndBackTo(w, r, "/account", "Creating the token failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account/tokens/new", "Creating the token failed: "+err.Error(), true, "")
 		return
 	}
 	data := s.buildAccountData(r, sess.Username)
+	data.Tab = "tokens"
 	data.NewToken = wire
 	data.Flash = "Token created, copy it now"
 	w.Header().Set("Cache-Control", "no-store")
@@ -354,12 +373,12 @@ func (s *Server) accountTokenDeletePostHandler(w http.ResponseWriter, r *http.Re
 	}
 	id := mux.Vars(r)["id"]
 	if id == "" {
-		s.flashAndBackTo(w, r, "/account", "Token ID missing, reload the page and try again", true, "")
+		s.flashAndBackTo(w, r, "/account?tab=tokens", "Token ID missing, reload the page and try again", true, "")
 		return
 	}
 	if err := s.userMeta.DeleteAPIToken(sess.Username, id); err != nil {
-		s.flashAndBackTo(w, r, "/account", "Revoking the token failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account?tab=tokens", "Revoking the token failed: "+err.Error(), true, "")
 		return
 	}
-	s.flashAndBackTo(w, r, "/account", "Token revoked", false, "")
+	s.flashAndBackTo(w, r, "/account?tab=tokens", "Token revoked", false, "")
 }

@@ -14,8 +14,15 @@
 {{template "shell-sidebar" (shell "users" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
-          <h1 class="page-title">Users</h1>
-          {{if .Users}}<span class="page-count">{{len .Users}} user{{if ne (len .Users) 1}}s{{end}}</span>{{end}}
+          <div class="page-heading">
+            <h1 class="page-title">Users</h1>
+            {{if .Users}}<span class="page-count">{{len .Users}} user{{if ne (len .Users) 1}}s{{end}}</span>{{end}}
+          </div>
+          {{if .Available}}
+          <div class="page-actions">
+            <a class="btn-primary" href="/admin/users/new" aria-label="Add user" data-tooltip="Add user"><i data-lucide="plus"></i><span class="btn-label">Add user</span></a>
+          </div>
+          {{end}}
         </header>
 
         {{if not .Available}}
@@ -67,28 +74,9 @@
           </table>
         </section>
         {{else}}
-        <section class="card empty-state">No users yet. Add one below.</section>
+        <section class="card empty-state">No users yet. Add the first one with Add user.</section>
         {{end}}
 
-        <section class="card">
-          <h2 class="card-title">Add user</h2>
-          <form method="POST" action="/admin/users" autocomplete="off" novalidate>
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <div class="field">
-              <label class="field-label" for="new-username">Username</label>
-              <input id="new-username" class="field-input" name="username" type="text" maxlength="64" required pattern="[A-Za-z0-9._-]+" autocomplete="off" data-error="Only letters, digits, dots, dashes and underscores">
-              <p class="field-hint">Letters, digits, dot, dash and underscore, at most 64 characters</p>
-            </div>
-            <div class="field">
-              <label class="field-label" for="new-password">Password</label>
-              <input id="new-password" class="field-input" name="password" type="password" minlength="8" maxlength="256" required autocomplete="new-password">
-              <p class="field-hint">At least 8 characters</p>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn-primary">Add user</button>
-            </div>
-          </form>
-        </section>
         {{end}}
       </main>
 {{template "shell-end"}}

@@ -625,6 +625,7 @@ func (s *Server) Run() {
 	r.Handle("/account/2fa/setup", s.webAuthHandler(http.HandlerFunc(s.account2FASetupPostHandler))).Methods("POST")
 	r.Handle("/account/2fa/disable", s.webAuthHandler(http.HandlerFunc(s.account2FADisablePostHandler))).Methods("POST")
 	r.Handle("/account/2fa/recovery/regenerate", s.webAuthHandler(http.HandlerFunc(s.account2FARecoveryRegenPostHandler))).Methods("POST")
+	r.Handle("/account/tokens/new", s.webAuthHandler(http.HandlerFunc(s.accountTokenNewHandler))).Methods("GET")
 	r.Handle("/account/tokens", s.webAuthHandler(http.HandlerFunc(s.accountTokenCreatePostHandler))).Methods("POST")
 	r.Handle("/account/tokens/{id}/delete", s.webAuthHandler(http.HandlerFunc(s.accountTokenDeletePostHandler))).Methods("POST")
 
@@ -637,6 +638,7 @@ func (s *Server) Run() {
 	r.Handle("/admin/settings/heartbeat/payload", s.webAuthHandler(http.HandlerFunc(s.adminHeartbeatPayloadHandler))).Methods("GET")
 	r.Handle("/admin/users", s.webAuthHandler(http.HandlerFunc(s.adminUsersGetHandler))).Methods("GET")
 	r.Handle("/admin/users", s.webAuthHandler(http.HandlerFunc(s.adminUsersAddHandler))).Methods("POST")
+	r.Handle("/admin/users/new", s.webAuthHandler(http.HandlerFunc(s.adminUsersNewHandler))).Methods("GET")
 	r.Handle("/admin/users/{name}/password", s.webAuthHandler(http.HandlerFunc(s.adminUsersResetHandler))).Methods("POST")
 	r.Handle("/admin/users/{name}/delete", s.webAuthHandler(http.HandlerFunc(s.adminUsersDeleteHandler))).Methods("POST")
 	r.Handle("/admin/branding/{slot:logo|favicon}", s.webAuthHandler(http.HandlerFunc(s.adminBrandingUploadHandler))).Methods("POST")

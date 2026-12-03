@@ -225,7 +225,7 @@ The scale matches the baseline scale. transfer is a tool, not a marketing site, 
 | Running text | `{typography.body-md}` / `{typography.body-sm}` | 16px default, 14px in cards, tables, toasts |
 | Labels, badges | `{typography.caption}` (13px / 500) | Field labels, badges |
 | Hints, meta | `{typography.body-xs}` (13px / 400) | Field hints and errors, table meta cells, secondary lines |
-| Table header | 12px / 500 / uppercase / 0.08em | `ink-mute` on `surface-soft` |
+| Table header | 12px / 500, sentence case, no tracking | `ink-mute` on `surface-soft` |
 | Code | `{typography.code}` | Links, tokens, CLI examples |
 
 ### Principles
@@ -256,7 +256,10 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 
 - **Sidebar left, content right.** Sidebar 256px, `{colors.surface-card}` background, 1px `{colors.hairline-soft}` right border. Top to bottom: brand row (56px, logo, hairline bottom border), nav list (flex 1, scrollable), foot block (hairline top border: username + sign-out icon, version + GitHub icon).
 - **Nav items:** Inter 14px / 500, icon 16px + label, padding 8px 12px, `{rounded.md}`. Inactive `{colors.ink-mute}`; hover `{colors.surface-soft}` + `{colors.ink}`; active = `{colors.surface-soft}` + `{colors.ink}` text, a 3px `{colors.signal}` bar on the left edge (inset 8px top and bottom, right corners `{rounded.xs}`) and the icon in `{colors.signal}`. The signal carries wayfinding as a mark, never as a fill; the solid primary stays reserved for CTAs.
-- **Content column:** max `{container.shell}` (1100px) centered, page padding `{spacing.lg}`/`{spacing.xl}`, cards stack with `{spacing.lg}` gaps. Page head = `page-title` + `page-count` inline.
+- **Content column:** max `{container.shell}` (1100px) centered, page padding `{spacing.lg}`/`{spacing.xl}`, cards stack with `{spacing.lg}` gaps.
+- **`page-head`** - One row, min-height 40px: `page-heading` (`page-title` + `page-count` on a shared baseline) left, `page-actions` right. The actions hold what acts on the page's list: a `search-field` and/or the create button (`btn-primary` with a `plus` icon and `btn-label`, e.g. "Add user", "Create token"). Pages without a list (Settings) have no actions. Mobile: a search takes the full row under the title; the create button stays next to the title, icon-only at 40 × 40px (`btn-label` hidden, `aria-label` and `data-tooltip` carry the name).
+- **Create pages** (`/admin/users/new`, `/account/tokens/new`) - Forms that create a list item get their own page instead of a card under the list. Page head: `page-back` (`icon-btn` with `chevron-left`, back to the list) + `page-title` naming the action. Below a single form card in `content-narrow`; `form-actions` = primary (same label as the create button) + "Cancel" (`btn-secondary` link back). Server errors redirect back to the create page with a `toast-danger`, success redirects to the list with a `toast-success`.
+- **`content-narrow`** - Modifier on `main.content` for form pages (Settings, create pages): cards and the `tabs` bar cap at 720px, left-aligned.
 - **`page-count`** - Muted count of what the page lists ("3 files", "1 user"), no hostname, no extra words. A count of zero is never shown: at zero the count disappears and the `empty-state` speaks. Pages that list nothing (Settings, Account) have no count.
 - **Partial:** every shell page renders `partials/shell.html` (`shell-sidebar` with the active nav key, `shell-end` with the shared scripts). Nav, sidebar foot and script set are never copied into a page.
 - **Mobile (< 768px):** sidebar becomes an off-canvas drawer (translateX) behind the `--overlay` scrim (50% black, theme-independent, shared with the dialog backdrop); a sticky 56px topbar carries the hamburger + logo. Close via X, overlay click or Escape.
@@ -269,7 +272,7 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 | Flat | No shadow, no border | Page canvas |
 | Soft hairline | 1px `{colors.hairline}` | Inputs, secondary buttons, icon buttons |
 | Card surface | `{colors.surface-card}` + 1px `{colors.hairline-soft}` | Every `card`, dropzone |
-| `{shadow.sm}` | `0 1px 2px rgba(0,0,0,0.05)` | Active category-tab inside the pill group |
+| `{shadow.sm}` | `0 1px 2px rgba(0,0,0,0.05)` | Active category-tab inside the pill group (homepage) |
 | `{shadow.md}` | `0 4px 12px rgba(0,0,0,0.08)` | Toast, tooltip, modal, row menu |
 
 No heavy shadows, no neumorphism, no glassmorphism. Overlays (modal backdrop, sidebar overlay) use black at 50%.
@@ -283,7 +286,7 @@ No heavy shadows, no neumorphism, no glassmorphism. Overlays (modal backdrop, si
 | `{rounded.md}` | 8px | Buttons, inputs, nav items, toasts, row menu |
 | `{rounded.lg}` | 12px | Cards, dropzone, modal, table wrapper |
 | `{rounded.xl}` | 16px | Reserved, currently unused |
-| `{rounded.pill}` | 9999px | Nav-pill-group and its category tabs, badges, progress bars |
+| `{rounded.pill}` | 9999px | Nav-pill-group and its category tabs (homepage), badges, progress bars |
 | `{rounded.full}` | 9999px | Circular icon buttons (theme toggle, toast close) |
 
 ## Motion
@@ -350,7 +353,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`qr-code`** - 240px image, 12px padding, hairline border, `{rounded.md}`. Background stays white in both themes (`{colors.on-dark}`, the theme-independent white) so scanners get full contrast.
 
-**`data-table`** (`.data-table` inside a `table-card`) - The one table for every list (files, deleted files, secrets, users, API tokens). `{typography.body-sm}`, cells 12px × 10px with `{spacing.lg}` on the outer edges, rows divided by `{colors.hairline-soft}`, the last row without a divider, sticky header in the table-header style on `{colors.surface-soft}`, row hover `{colors.surface-soft}`. `table-card` is a `card` with zero padding and horizontal scroll; a `card-title` inside it gets the card padding back. Cell roles: `cell-name` (flexible, ellipsis, `{colors.ink}`), `cell-sub` (secondary line under the name, `{typography.body-xs}` / `{colors.ink-mute}`), `cell-num` (right-aligned), `cell-meta` (`{typography.body-xs}` / `{colors.ink-mute}`), `cell-actions` (as narrow as its buttons, header visually hidden).
+**`data-table`** (`.data-table` inside a `table-card`) - The one table for every list (files, deleted files, secrets, users, API tokens). `{typography.body-sm}`, cells 10px × `{spacing.md}` with `{spacing.lg}` on the outer edges, rows divided by `{colors.hairline-soft}`, the last row without a divider, sticky header in the table-header style on `{colors.surface-soft}`, row hover `{colors.surface-soft}`. `table-card` is a `card` with zero padding and horizontal scroll; a `card-title` inside it gets the card padding back. Cell roles: `cell-name` (flexible, ellipsis, `{colors.ink}`), `cell-sub` (secondary line under the name, `{typography.body-xs}` / `{colors.ink-mute}`), `cell-num` (right-aligned), `cell-meta` (`{typography.body-xs}` / `{colors.ink-mute}`), `cell-actions` (as narrow as its buttons, header visually hidden).
 
 - **Row actions:** one action = one `icon-btn`, two actions = two `icon-btn`s side by side (`row-actions`), three or more = a `row-menu`. Destructive actions use `icon-btn.danger` (`trash-2`) or the last, red `row-menu` item, always behind a `dialog`.
 - **Times:** relative and written out ("just now", "5 minutes ago", "in 6 days", "never"); from 7 days on the date `TT.MM.JJJJ`. The exact `TT.MM.JJJJ HH:MM` sits in the cell's `data-tooltip`.
@@ -358,7 +361,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`empty-state`** - What is missing plus the next step, in `{typography.body-sm}` / `{colors.ink-mute}`, centered: "No files yet. Upload one on the upload page." As a standalone `card.empty-state` (padding `{spacing.xl}` × `{spacing.md}`) when a whole list is empty, as a plain `p.empty-state` inside a `table-card` when a filter matches nothing ("No files match the filter").
 
-**`card-title`** (`h2.card-title`) - `{typography.title-md}`, `{colors.ink}`, `{spacing.md}` below. Names the card's purpose ("Sign in", "Add user", "API tokens"). `card-intro` under it: `{typography.body-sm}` / `{colors.ink-mute}`.
+**`card-title`** (`h2.card-title`) - `{typography.title-md}`, `{colors.ink}`, `{spacing.md}` below. Names the card's purpose ("Sign in", "Recently deleted", "New API token"); a card that is the only content of a page or tab carries no title, the page title or tab already names it. `card-intro` under it: `{typography.body-sm}` / `{colors.ink-mute}`.
 
 **`status-line`** - A `badge-pill` with the state ("On", "Off") followed by muted context ("Default", "Since 03.12.2026 14:05, 8 recovery codes left"). For states only; never a bare "Status:" label.
 
@@ -378,7 +381,11 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 ### Navigation
 
-**`nav-pill-group`** + **`category-tab`** - Files / Secrets switcher on the homepage and in the admin file area, where it sits left-aligned under the page head. Wrapper: `{colors.surface-soft}`, padding 6px, `{rounded.pill}`. Tab: padding 8px × 14px, `{rounded.pill}` (pill-in-pill, the tab follows the wrapper's curve), inactive `{colors.ink-mute}`. Active: `{colors.canvas}` background, `{colors.ink}` text, `{shadow.sm}`.
+**`tabs`** + **`tab`** (`nav.tabs` > `a.tab`) - Sections of one app-shell page: Files / Secrets, Settings (General, Branding, Heartbeat), Account (Two-factor, API tokens). Sits under the page head. Bar: flex, 1px `{colors.hairline}` bottom border, horizontal scroll without scrollbar on overflow. Tab: 16px icon + label, `{spacing.xs}` gap, padding 10px × `{spacing.md}`, 14px / 500, `{colors.ink-mute}`, 2px transparent bottom border overlapping the bar. Hover: `{colors.ink}`. Active (`.is-active`, `aria-current="page"`): `{colors.ink}` text, bottom border and icon in `{colors.signal}`. Each tab is a real link; the active tab lives in `?tab=` with English IDs (`?tab=tokens`, `?tab=heartbeat`), the first tab has no parameter, unknown values fall back to the first. Form posts redirect back to their tab.
+
+**`search-field`** (`label.search-field` > visually-hidden label + `search` icon + `input.field-input[type=search]`) - List filter in `page-actions`, 256px wide, 16px `{colors.ink-mute}` icon 12px from the left, input text 14px with 38px left padding. Placeholder names the object ("Search files"). Filters client-side; no match shows the `p.empty-state` inside the table card.
+
+**`nav-pill-group`** + **`category-tab`** - Files / Secrets switcher on the homepage only (in the app shell `tabs` take this role). Wrapper: `{colors.surface-soft}`, padding 6px, `{rounded.pill}`. Tab: padding 8px × 14px, `{rounded.pill}` (pill-in-pill, the tab follows the wrapper's curve), inactive `{colors.ink-mute}`. Active: `{colors.canvas}` background, `{colors.ink}` text, `{shadow.sm}`.
 
 **`sidebar`** - See `App Shell`.
 

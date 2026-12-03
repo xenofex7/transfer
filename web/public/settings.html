@@ -12,13 +12,21 @@
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
 {{template "shell-sidebar" (shell "settings" .CurrentUser .CSRFToken)}}
-      <main class="content">
+      <main class="content content-narrow">
         <header class="page-head">
-          <h1 class="page-title">Settings</h1>
+          <div class="page-heading">
+            <h1 class="page-title">Settings</h1>
+          </div>
         </header>
 
+        <nav class="tabs" aria-label="Settings sections">
+          <a class="tab{{if eq .Tab "general"}} is-active" aria-current="page{{end}}" href="/admin/settings"><i data-lucide="sliders-horizontal"></i>General</a>
+          {{if .BrandingEnabled}}<a class="tab{{if eq .Tab "branding"}} is-active" aria-current="page{{end}}" href="/admin/settings?tab=branding"><i data-lucide="palette"></i>Branding</a>{{end}}
+          <a class="tab{{if eq .Tab "heartbeat"}} is-active" aria-current="page{{end}}" href="/admin/settings?tab=heartbeat"><i data-lucide="activity"></i>Heartbeat</a>
+        </nav>
+
+        {{if eq .Tab "general"}}
         <section class="card">
-          <h2 class="card-title">General</h2>
           <form method="POST" action="/admin/settings" novalidate>
             <input type="hidden" name="csrf" value="{{.CSRFToken}}">
             <div class="field">
@@ -61,11 +69,10 @@
             <input type="hidden" name="reset" value="1">
           </form>
         </section>
+        {{end}}
 
-        {{if .BrandingEnabled}}
+        {{if eq .Tab "branding"}}
         <section class="card">
-          <h2 class="card-title">Branding</h2>
-
           <div class="branding-grid">
             <div class="branding-slot">
               <p class="field-label">Logo</p>
@@ -102,8 +109,8 @@
         </section>
         {{end}}
 
+        {{if eq .Tab "heartbeat"}}
         <section class="card">
-          <h2 class="card-title">Anonymous heartbeat</h2>
           <p class="card-intro">
             Sends one request per day from this server so the maintainer can count running instances.
             It carries only the running version, see the <a href="/admin/settings/heartbeat/payload" target="_blank" rel="noopener">exact payload</a>.
@@ -126,6 +133,7 @@
           </form>
           {{end}}
         </section>
+        {{end}}
       </main>
 {{template "shell-end"}}
   <script src="{{asset "/scripts/settings.js"}}" defer></script>

@@ -14,21 +14,27 @@
 {{template "shell-sidebar" (shell "files" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
-          <h1 class="page-title">Files</h1>
-          {{if .Total}}<span class="page-count">{{.Total}} file{{if ne .Total 1}}s{{end}}</span>{{end}}
+          <div class="page-heading">
+            <h1 class="page-title">Files</h1>
+            {{if .Total}}<span class="page-count">{{.Total}} file{{if ne .Total 1}}s{{end}}</span>{{end}}
+          </div>
+          {{if .Rows}}
+          <div class="page-actions">
+            <label class="search-field">
+              <span class="visually-hidden">Search files</span>
+              <i data-lucide="search"></i>
+              <input id="filter" class="field-input" type="search" placeholder="Search files" autocomplete="off">
+            </label>
+          </div>
+          {{end}}
         </header>
 
-        <nav class="nav-pill-group" aria-label="Files and secrets">
-          <a class="category-tab is-active" href="/admin/files" aria-current="page">Files</a>
-          <a class="category-tab" href="/admin/secrets">Secrets</a>
+        <nav class="tabs" aria-label="Files and secrets">
+          <a class="tab is-active" href="/admin/files" aria-current="page"><i data-lucide="files"></i>Files</a>
+          <a class="tab" href="/admin/secrets"><i data-lucide="lock"></i>Secrets</a>
         </nav>
 
         {{if .Rows}}
-        <section class="card admin-toolbar">
-          <label class="field-label" for="filter">Filter</label>
-          <input id="filter" class="field-input" type="search" placeholder="Name, token or uploader" autocomplete="off">
-        </section>
-
         <section class="card table-card">
           <table class="data-table">
             <thead>

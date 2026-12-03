@@ -14,9 +14,22 @@
 {{template "shell-sidebar" (shell "account" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
-          <h1 class="page-title">Account</h1>
+          <div class="page-heading">
+            <h1 class="page-title">Account</h1>
+          </div>
+          {{if eq .Tab "tokens"}}
+          <div class="page-actions">
+            <a class="btn-primary" href="/account/tokens/new" aria-label="Create token" data-tooltip="Create token"><i data-lucide="plus"></i><span class="btn-label">Create token</span></a>
+          </div>
+          {{end}}
         </header>
 
+        <nav class="tabs" aria-label="Account sections">
+          <a class="tab{{if eq .Tab "security"}} is-active" aria-current="page{{end}}" href="/account"><i data-lucide="shield-check"></i>Two-factor</a>
+          <a class="tab{{if eq .Tab "tokens"}} is-active" aria-current="page{{end}}" href="/account?tab=tokens"><i data-lucide="key-round"></i>API tokens</a>
+        </nav>
+
+        {{if eq .Tab "tokens"}}
         {{if .NewToken}}
         <section class="card card-emphasis">
           <h2 class="card-title">New API token</h2>
@@ -26,6 +39,46 @@
         </section>
         {{end}}
 
+        {{if .Tokens}}
+        <section class="card table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>Created</th>
+                <th>Last used</th>
+                <th>Expires</th>
+                <th class="cell-actions"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range .Tokens}}
+              <tr>
+                <td class="cell-name" data-tooltip="{{.Name}}">{{.Name}}</td>
+                <td class="cell-meta"><code>{{.ID}}</code></td>
+                <td class="cell-meta" data-tooltip="{{datetime .CreatedAt}}">{{ago .CreatedAt}}</td>
+                <td class="cell-meta"{{if not .LastUsedAt.IsZero}} data-tooltip="{{datetime .LastUsedAt}}"{{end}}>{{ago .LastUsedAt}}</td>
+                <td class="cell-meta"{{if not .ExpiresAt.IsZero}} data-tooltip="{{datetime .ExpiresAt}}"{{end}}>{{until .ExpiresAt}}</td>
+                <td class="cell-actions">
+                  <form method="post" action="/account/tokens/{{.ID}}/delete" class="row-actions"
+                        data-confirm="Revoke token {{.Name}}? Scripts that use it can no longer sign in."
+                        data-confirm-title="Revoke token" data-confirm-label="Revoke token" data-confirm-danger>
+                    <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
+                    <button class="icon-btn danger" type="submit" data-tooltip="Revoke token" aria-label="Revoke token {{.Name}}"><i data-lucide="trash-2"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </section>
+        {{else}}
+        <section class="card empty-state">No API tokens yet. Use them with <code>curl</code> or the transfer CLI instead of your password. Create one with Create token.</section>
+        {{end}}
+        {{end}}
+
+        {{if eq .Tab "security"}}
         {{if .NewRecovery}}
         <section class="card card-emphasis">
           <h2 class="card-title">New recovery codes</h2>
@@ -37,7 +90,6 @@
         {{end}}
 
         <section class="card">
-          <h2 class="card-title">Two-factor authentication</h2>
           {{if .TOTPEnabled}}
           <p class="status-line">
             <span class="badge badge-success">On</span>
@@ -92,62 +144,7 @@
           {{end}}
         </section>
 
-        {{if .Tokens}}
-        <section class="card table-card">
-          <h2 class="card-title">API tokens</h2>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>ID</th>
-                <th>Created</th>
-                <th>Last used</th>
-                <th>Expires</th>
-                <th class="cell-actions"><span class="visually-hidden">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Tokens}}
-              <tr>
-                <td class="cell-name" data-tooltip="{{.Name}}">{{.Name}}</td>
-                <td class="cell-meta"><code>{{.ID}}</code></td>
-                <td class="cell-meta" data-tooltip="{{datetime .CreatedAt}}">{{ago .CreatedAt}}</td>
-                <td class="cell-meta"{{if not .LastUsedAt.IsZero}} data-tooltip="{{datetime .LastUsedAt}}"{{end}}>{{ago .LastUsedAt}}</td>
-                <td class="cell-meta"{{if not .ExpiresAt.IsZero}} data-tooltip="{{datetime .ExpiresAt}}"{{end}}>{{until .ExpiresAt}}</td>
-                <td class="cell-actions">
-                  <form method="post" action="/account/tokens/{{.ID}}/delete" class="row-actions"
-                        data-confirm="Revoke token {{.Name}}? Scripts that use it can no longer sign in."
-                        data-confirm-title="Revoke token" data-confirm-label="Revoke token" data-confirm-danger>
-                    <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
-                    <button class="icon-btn danger" type="submit" data-tooltip="Revoke token" aria-label="Revoke token {{.Name}}"><i data-lucide="trash-2"></i></button>
-                  </form>
-                </td>
-              </tr>
-              {{end}}
-            </tbody>
-          </table>
-        </section>
         {{end}}
-
-        <section class="card">
-          <h2 class="card-title">Create API token</h2>
-          <p class="card-intro">Use API tokens with <code>curl</code> or the transfer CLI instead of your password. Each token can be revoked on its own.</p>
-          <form method="post" action="/account/tokens" novalidate>
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <div class="field">
-              <label class="field-label" for="token-name">Name</label>
-              <input id="token-name" class="field-input" type="text" name="name" maxlength="64" placeholder="laptop curl" required>
-            </div>
-            <div class="field">
-              <label class="field-label" for="token-days">Expires after (days)</label>
-              <input id="token-days" class="field-input" type="number" name="expires_days" min="1" max="3650" placeholder="never">
-              <p class="field-hint">Leave empty for a token that does not expire</p>
-            </div>
-            <div class="form-actions">
-              <button class="btn-primary" type="submit">Create token</button>
-            </div>
-          </form>
-        </section>
       </main>
 {{template "shell-end"}}
 </body>

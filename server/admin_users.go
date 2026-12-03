@@ -31,6 +31,18 @@ type adminUserRow struct {
 }
 
 func (s *Server) adminUsersGetHandler(w http.ResponseWriter, r *http.Request) {
+	s.renderUsersPage(w, r, "users.html")
+}
+
+func (s *Server) adminUsersNewHandler(w http.ResponseWriter, r *http.Request) {
+	if s.users == nil {
+		http.Redirect(w, r, "/admin/users", http.StatusSeeOther)
+		return
+	}
+	s.renderUsersPage(w, r, "users_new.html")
+}
+
+func (s *Server) renderUsersPage(w http.ResponseWriter, r *http.Request, page string) {
 	data := s.usersData(r)
 	if c, err := r.Cookie("users_flash_ok"); err == nil && c.Value != "" {
 		data.Flash = c.Value
@@ -41,28 +53,28 @@ func (s *Server) adminUsersGetHandler(w http.ResponseWriter, r *http.Request) {
 		http.SetCookie(w, &http.Cookie{Name: "users_flash_err", Value: "", Path: "/admin/users", MaxAge: -1})
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	if err := htmlTemplates.ExecuteTemplate(w, "users.html", data); err != nil {
+	if err := htmlTemplates.ExecuteTemplate(w, page, data); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
 func (s *Server) adminUsersAddHandler(w http.ResponseWriter, r *http.Request) {
 	if s.users == nil {
-		s.usersFlashAndRedirect(w, r, errStoreUnavailable.Error(), true)
+		s.usersFlashAndRedirectTo(w, r, "/admin/users/new", errStoreUnavailable.Error(), true)
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		s.usersFlashAndRedirect(w, r, "The form could not be read, reload the page and try again", true)
+		s.usersFlashAndRedirectTo(w, r, "/admin/users/new", "The form could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
-		s.usersFlashAndRedirect(w, r, invalidFormToken, true)
+		s.usersFlashAndRedirectTo(w, r, "/admin/users/new", invalidFormToken, true)
 		return
 	}
 	name := strings.TrimSpace(r.PostForm.Get("username"))
 	pw := r.PostForm.Get("password")
 	if err := s.users.Add(name, pw); err != nil {
-		s.usersFlashAndRedirect(w, r, "Adding the user failed: "+err.Error(), true)
+		s.usersFlashAndRedirectTo(w, r, "/admin/users/new", "Adding the user failed: "+err.Error(), true)
 		return
 	}
 	s.usersFlashAndRedirect(w, r, "User "+name+" added", false)
@@ -143,6 +155,10 @@ func (s *Server) usersData(r *http.Request) adminUsersData {
 }
 
 func (s *Server) usersFlashAndRedirect(w http.ResponseWriter, r *http.Request, msg string, isError bool) {
+	s.usersFlashAndRedirectTo(w, r, "/admin/users", msg, isError)
+}
+
+func (s *Server) usersFlashAndRedirectTo(w http.ResponseWriter, r *http.Request, dest, msg string, isError bool) {
 	name := "users_flash_ok"
 	if isError {
 		name = "users_flash_err"
@@ -155,5 +171,5 @@ func (s *Server) usersFlashAndRedirect(w http.ResponseWriter, r *http.Request, m
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
-	http.Redirect(w, r, "/admin/users", http.StatusSeeOther)
+	http.Redirect(w, r, dest, http.StatusSeeOther)
 }

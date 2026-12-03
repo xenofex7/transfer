@@ -19,6 +19,7 @@ import (
 
 // adminSettingsData is the template context for settings.html.
 type adminSettingsData struct {
+	Tab             string
 	Hostname        string
 	CurrentUser     string
 	CSRFToken       string
@@ -137,6 +138,11 @@ func (s *Server) settingsData(r *http.Request, cfg Settings) adminSettingsData {
 	}
 	d.HeartbeatActive, d.HeartbeatSource = s.HeartbeatActive()
 	d.HeartbeatLocked = s.umamiHeartbeatOverride != HeartbeatOverrideUnset
+	d.Tab = "general"
+	switch tab := r.URL.Query().Get("tab"); {
+	case tab == "heartbeat", tab == "branding" && d.BrandingEnabled:
+		d.Tab = tab
+	}
 	return d
 }
 
@@ -254,7 +260,17 @@ func (s *Server) flashAndRedirect(w http.ResponseWriter, r *http.Request, msg st
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
-	http.Redirect(w, r, "/admin/settings", http.StatusSeeOther)
+	http.Redirect(w, r, settingsTabURL(r), http.StatusSeeOther)
+}
+
+func settingsTabURL(r *http.Request) string {
+	switch {
+	case strings.HasPrefix(r.URL.Path, "/admin/settings/heartbeat"):
+		return "/admin/settings?tab=heartbeat"
+	case strings.HasPrefix(r.URL.Path, "/admin/branding"):
+		return "/admin/settings?tab=branding"
+	}
+	return "/admin/settings"
 }
 
 func validContact(contact string) bool {
