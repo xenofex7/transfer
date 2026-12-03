@@ -7,6 +7,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-03
+
+### Added
+- Add separate create pages for users (`/admin/users/new`) and API tokens (`/account/tokens/new`), each with a back link and Cancel
+- Add underline tabs for Files/Secrets, Settings and Account, selectable via `?tab=`
+- Add a search field in the page head to filter files
+
+### Changed
+- Move the theme toggle from a floating button into the sidebar foot, next to the version
+- Use full-width layout for Settings and the create pages so they match the other shell pages
+- Show table headers in sentence case with tighter cell padding, and right-align the Size and Downloads headers
+- Disable the delete button for the signed-in user (with a tooltip) instead of showing an alert dialog
+
+### Removed
+- Remove the GitHub link from the sidebar foot; it stays in the public footer
+
 ## [1.10.0] - 2026-12-03
 
 ### Added
