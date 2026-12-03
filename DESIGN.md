@@ -345,7 +345,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`qr-code`** - 240px image, 12px padding, hairline border, `{rounded.md}`. Background stays white in both themes (`{colors.on-dark}`, the theme-independent white) so scanners get full contrast.
 
-**`data-table`** (`.admin-table`, `.users-table`) - `{typography.body-sm}`, cells 12px × 10px, rows divided by `{colors.hairline-soft}`, sticky header in the table-header style on `{colors.surface-soft}`. Wrapped in a `card` with zero padding and horizontal scroll.
+**`data-table`** (`.admin-table`, `.users-table`) - `{typography.body-sm}`, cells 12px × 10px, rows divided by `{colors.hairline-soft}`, sticky header in the table-header style on `{colors.surface-soft}`. Wrapped in a `card` with zero padding and horizontal scroll. The admin file list keeps its name column flexible with an ellipsis and stacks the MIME type below the name as a muted `{typography.caption}` line (`.cell-sub`), so all columns fit the shell from 1280px up.
 
 ### Inputs & Forms
 

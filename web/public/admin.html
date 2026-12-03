@@ -72,7 +72,6 @@
                 <th class="cell-lock"><span class="visually-hidden">Protection</span></th>
                 <th>Filename</th>
                 <th>Size</th>
-                <th>Type</th>
                 <th>Uploader</th>
                 <th>Uploaded</th>
                 <th>Downloads</th>
@@ -85,11 +84,10 @@
               {{range .Rows}}
               <tr class="row{{if .Expired}} row-expired{{end}}" data-search="{{.Filename}} {{.Token}} {{.Uploader}}">
                 <td class="cell-lock">{{if .Protected}}<i class="lock-icon" data-lucide="lock" data-tooltip="Password protected" aria-label="Password protected"></i>{{end}}</td>
-                <td class="cell-name" data-tooltip="{{.Filename}}">{{.Filename}}</td>
+                <td class="cell-name" data-tooltip="{{.Filename}}">{{.Filename}}<span class="cell-sub">{{.ContentType}}</span></td>
                 <td class="cell-num">{{.SizeHuman}}</td>
-                <td class="cell-type">{{.ContentType}}</td>
                 <td class="cell-type">{{if .Uploader}}{{.Uploader}}{{else}}<span class="muted">guest</span>{{end}}</td>
-                <td class="cell-time" data-tooltip="{{.UploadedAt}}">{{.UploadedHuman}}</td>
+                <td class="cell-time" data-tooltip="{{.UploadedAt.Format "2006-01-02 15:04"}}">{{.UploadedHuman}}</td>
                 <td class="cell-num">{{.Downloads}}{{if ne .MaxDownloads -1}} <span class="muted">({{.Remaining}})</span>{{end}}</td>
                 <td class="cell-time" data-tooltip="{{.LastDownloadedAt}}">{{.LastDownloadHuman}}</td>
                 <td class="cell-time">{{.ExpiresHuman}}</td>

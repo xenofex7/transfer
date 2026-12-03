@@ -1055,10 +1055,19 @@ img.qr {
   color: var(--ink);
 }
 .admin-table .cell-name {
-  max-width: 280px;
+  width: 100%;
+  max-width: 0;
+  min-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ink);
+}
+.admin-table .cell-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-mute);
+  font-size: 13px;
 }
 .admin-table .cell-num { text-align: right; }
 .admin-table .cell-time { color: var(--ink-mute); font-size: 13px; }
@@ -1310,7 +1319,6 @@ details.recovery-toggle { margin-top: var(--space-md); font-size: 14px; }
   .top-auth-user { display: none; }
   .hostname { font-size: 22px; letter-spacing: -0.3px; }
   .preview-sandbox iframe { height: 60vh; }
-  .admin-table .cell-name { max-width: 160px; }
   .admin-table th, .admin-table td { padding: 8px 10px; }
   .users-actions, .users-inline-form { flex-wrap: wrap; }
 }

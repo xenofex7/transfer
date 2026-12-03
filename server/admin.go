@@ -13,6 +13,7 @@ import (
 	"path"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -77,13 +78,13 @@ func (s *Server) adminFilesHandler(w http.ResponseWriter, r *http.Request) {
 			Size:          e.Size,
 			SizeHuman:     formatSize(e.Size),
 			UploadedAt:    e.UploadedAt,
-			UploadedHuman: e.UploadedAt.Format("2006-01-02 15:04"),
+			UploadedHuman: lastDownloadLabel(e.UploadedAt),
 		}
 
 		var meta metadata
 		if len(e.Metadata) > 0 {
 			if err := json.Unmarshal(e.Metadata, &meta); err == nil {
-				row.ContentType = meta.ContentType
+				row.ContentType, _, _ = strings.Cut(meta.ContentType, ";")
 				row.Downloads = meta.Downloads
 				row.MaxDownloads = meta.MaxDownloads
 				row.Remaining = remainingDownloadsLabel(meta)
