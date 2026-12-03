@@ -7,6 +7,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-03
+
+### Changed
+- Collapse the recently deleted list to five rows, with a More/Less toggle for the rest
+
 ## [1.11.1] - 2026-12-03
 
 ### Added
