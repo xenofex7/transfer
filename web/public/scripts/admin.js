@@ -1,20 +1,20 @@
-// Admin dashboard helpers: live-filter the file table and copy URLs to the
-// clipboard. No external dependencies.
-
 (function () {
   'use strict';
 
-  // ---- live filter ----
   var filter = document.getElementById('filter');
   var tbody = document.getElementById('rows');
+  var noMatches = document.getElementById('no-matches');
   if (filter && tbody) {
     filter.addEventListener('input', function () {
       var q = filter.value.trim().toLowerCase();
       var rows = tbody.querySelectorAll('tr');
+      var visible = 0;
       for (var i = 0; i < rows.length; i++) {
         var hay = (rows[i].getAttribute('data-search') || '').toLowerCase();
         rows[i].hidden = q && hay.indexOf(q) === -1;
+        if (!rows[i].hidden) visible++;
       }
+      if (noMatches) noMatches.hidden = visible > 0;
     });
   }
 
@@ -160,12 +160,12 @@
           if (window.toast) window.toast.success('Deleted ' + name);
         } else {
           btn.disabled = false;
-          if (window.toast) window.toast.error('Delete failed (' + resp.status + ')');
+          if (window.toast) window.toast.error('Delete failed (HTTP ' + resp.status + '). Reload the page and try again');
         }
       })
       .catch(function () {
         btn.disabled = false;
-        if (window.toast) window.toast.error('Delete failed: network error');
+        if (window.toast) window.toast.error('Delete failed: network error. Check the connection and try again');
       });
   }
 
@@ -177,13 +177,13 @@
 
   function field(label, input, hint) {
     var wrap = document.createElement('div');
-    wrap.className = 'settings-field';
+    wrap.className = 'field';
     var caption = document.createElement('label');
-    caption.className = 'settings-label';
+    caption.className = 'field-label';
     caption.htmlFor = input.id;
     caption.textContent = label;
     var note = document.createElement('p');
-    note.className = 'settings-hint';
+    note.className = 'field-hint';
     note.textContent = hint;
     wrap.appendChild(caption);
     wrap.appendChild(input);
@@ -239,12 +239,6 @@
     }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); });
-    form.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || e.target.type === 'checkbox') return;
-      e.preventDefault();
-      var confirm = document.querySelector('.modal-backdrop .modal-actions .btn-primary');
-      if (confirm) confirm.click();
-    });
 
     window.dialog.confirm({
       title: 'Options for ' + (btn.getAttribute('data-name') || 'file'),
@@ -272,15 +266,20 @@
       if (window.toast) window.toast.success('Options saved');
       setTimeout(function () { window.location.reload(); }, 600);
     }).catch(function (err) {
-      if (window.toast) window.toast.error('Could not save options (' + err.message + ')');
+      if (window.toast) window.toast.error('Saving options failed (' + err.message + '). Reload the page and try again');
     });
   }
 
   function updateCount(delta) {
-    var counter = document.querySelector('.admin-count');
+    var counter = document.querySelector('.page-count');
     if (!counter) return;
     var n = parseInt(counter.textContent, 10);
     if (isNaN(n)) return;
-    counter.textContent = String(Math.max(0, n + delta));
+    n = Math.max(0, n + delta);
+    if (n === 0) {
+      setTimeout(function () { window.location.reload(); }, 600);
+      return;
+    }
+    counter.textContent = n + ' file' + (n === 1 ? '' : 's');
   }
 })();

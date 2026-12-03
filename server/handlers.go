@@ -100,6 +100,14 @@ func initHTMLTemplates() *htmlTemplate.Template {
 		"contact_url":     contactURL,
 		"privacy_url":     privacyURL,
 		"umami_script":    func() htmlTemplate.HTML { return htmlTemplate.HTML(umamiScript()) },
+		"datetime":        dateTimeLabel,
+		"ago":             agoLabel,
+		"until":           untilLabel,
+		"size":            contentSizeLabel,
+		"tagline":         tagline,
+		"shell": func(active, user, csrf string) map[string]string {
+			return map[string]string{"Active": active, "User": user, "CSRF": csrf}
+		},
 	}
 
 	// Templates with functions available to them
@@ -147,6 +155,21 @@ func contactURL() string {
 		return ""
 	}
 	return contactHref(s.Get().EmailContact)
+}
+
+func tagline() string {
+	s := activeSettings.Load()
+	if s == nil {
+		return DefaultTagline
+	}
+	return s.Get().Tagline
+}
+
+func contentSizeLabel(n uint64) string {
+	if n == 0 {
+		return "0 B"
+	}
+	return formatSize(int64(n))
 }
 
 func privacyURL() string {

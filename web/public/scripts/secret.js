@@ -235,7 +235,7 @@
     if (copyOut) {
       copyOut.addEventListener('click', function () {
         copyToClipboard(textOut.textContent, function () {
-          if (window.toast) window.toast.success('Secret copied to clipboard');
+          if (window.toast) window.toast.neutral('Secret copied');
         });
       });
     }

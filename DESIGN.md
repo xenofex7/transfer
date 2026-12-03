@@ -118,6 +118,7 @@
       "body-md":    { "size": 16, "weight": 400, "lineHeight": 1.5,  "tracking": 0,    "face": "body" },
       "body-sm":    { "size": 14, "weight": 400, "lineHeight": 1.5,  "tracking": 0,    "face": "body" },
       "caption":    { "size": 13, "weight": 500, "lineHeight": 1.4,  "tracking": 0,    "face": "body" },
+      "body-xs":    { "size": 13, "weight": 400, "lineHeight": 1.4,  "tracking": 0,    "face": "body" },
       "eyebrow":    { "size": 12, "weight": 500, "lineHeight": 1.0,  "tracking": "0.1em", "transform": "uppercase", "color": "link", "face": "body" },
       "code":       { "size": 14, "weight": 400, "lineHeight": 1.5,  "tracking": 0,    "face": "mono" },
       "button":     { "size": 14, "weight": 600, "lineHeight": 1.0,  "tracking": 0,    "face": "body" },
@@ -218,11 +219,12 @@ The scale matches the baseline scale. transfer is a tool, not a marketing site, 
 | `h1`, `.hostname` | `{typography.display-md}` (36px) | Page headline, instance hostname on the homepage |
 | `h2`, `.page-title` | `{typography.display-sm}` (28px) | App-shell page titles |
 | `h3` | 22px Display, tracking -0.3px | Section heads inside cards |
-| `h4`, `.settings-section-title` | `{typography.title-md}` (18px) | Inter, not Display |
+| `h4`, `.card-title` | `{typography.title-md}` (18px) | Inter, not Display. Names what a card does |
 | `.not-found h1` | `{typography.display-xl}` (64px) | The single 64px use: the 404 code |
 | `h1.filename` | 22px Display, tracking -0.3px | File name on download pages; long names need the smaller size |
 | Running text | `{typography.body-md}` / `{typography.body-sm}` | 16px default, 14px in cards, tables, toasts |
-| Labels, meta, hints | `{typography.caption}` (13px) | Field labels, badges, file names |
+| Labels, badges | `{typography.caption}` (13px / 500) | Field labels, badges |
+| Hints, meta | `{typography.body-xs}` (13px / 400) | Field hints and errors, table meta cells, secondary lines |
 | Table header | 12px / 500 / uppercase / 0.08em | `ink-mute` on `surface-soft` |
 | Code | `{typography.code}` | Links, tokens, CLI examples |
 
@@ -245,7 +247,8 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 
 - **`page`** - max-width `{container.page}` (720px), centered, padding `{spacing.xxl}` top, `{spacing.md}` sides, 80px bottom (clears the fixed footer bar), vertical gap `{spacing.xl}`.
 - **`page-narrow`** - max-width `{container.narrow}` (460px) for login, TOTP and 2FA flows.
-- **`hero`** - centered: logo (72px high, max 420px wide), hostname in `display-md`, tagline in `body-md` / `ink-mute`.
+- **`hero`** - centered: logo (72px high, max 420px wide), hostname in `display-md`, tagline in `body-md` / `ink-mute`. One partial (`partials/public.html`, `public-hero`) for login, TOTP, 2FA and secret pages. The tagline is always the operator tagline from the settings, never a page description; what the page is for goes into the card as `card-title`. The logo links home on every page except the homepage itself.
+- **`footer-bar`** comes from the same partial (`public-footer`); only the homepage renders its own variant with the changelog trigger.
 - **Logo** - Wortmarke in `{colors.graphite-900}` im hellen Theme (`images/logo.png`), in `{colors.lime}` im dunklen (`images/logo_dark.png`, per CSS-`content`-Tausch). Gilt für Hero, Sidebar, Topbar und die Branding-Vorschau. Die Wortmarke ist die einzige Stelle, an der Limette als grosse Fläche statt als Signal steht. Ein hochgeladenes Custom-Logo wird nicht getauscht.
 - **Floating controls** - `theme-toggle` fixed top-right (`{spacing.md}` from the edges); `top-auth` cluster (13px, user name + sign-in/out link) left of it.
 
@@ -253,8 +256,10 @@ Upload, download, login, secret and 404 pages share one single-column compositio
 
 - **Sidebar left, content right.** Sidebar 256px, `{colors.surface-card}` background, 1px `{colors.hairline-soft}` right border. Top to bottom: brand row (56px, logo, hairline bottom border), nav list (flex 1, scrollable), foot block (hairline top border: username + sign-out icon, version + GitHub icon).
 - **Nav items:** Inter 14px / 500, icon 16px + label, padding 8px 12px, `{rounded.md}`. Inactive `{colors.ink-mute}`; hover `{colors.surface-soft}` + `{colors.ink}`; active = `{colors.surface-soft}` + `{colors.ink}` text, a 3px `{colors.signal}` bar on the left edge (inset 8px top and bottom, right corners `{rounded.xs}`) and the icon in `{colors.signal}`. The signal carries wayfinding as a mark, never as a fill; the solid primary stays reserved for CTAs.
-- **Content column:** max `{container.shell}` (1100px) centered, page padding `{spacing.lg}`/`{spacing.xl}`, cards stack with `{spacing.lg}` gaps. Page head = `page-title` + muted count/subtitle inline.
-- **Mobile (< 768px):** sidebar becomes an off-canvas drawer (translateX) behind a 50% black overlay; a sticky 56px topbar carries the hamburger + logo. Close via X, overlay click or Escape.
+- **Content column:** max `{container.shell}` (1100px) centered, page padding `{spacing.lg}`/`{spacing.xl}`, cards stack with `{spacing.lg}` gaps. Page head = `page-title` + `page-count` inline.
+- **`page-count`** - Muted count of what the page lists ("3 files", "1 user"), no hostname, no extra words. A count of zero is never shown: at zero the count disappears and the `empty-state` speaks. Pages that list nothing (Settings, Account) have no count.
+- **Partial:** every shell page renders `partials/shell.html` (`shell-sidebar` with the active nav key, `shell-end` with the shared scripts). Nav, sidebar foot and script set are never copied into a page.
+- **Mobile (< 768px):** sidebar becomes an off-canvas drawer (translateX) behind the `--overlay` scrim (50% black, theme-independent, shared with the dialog backdrop); a sticky 56px topbar carries the hamburger + logo. Close via X, overlay click or Escape.
 - **No footer bar inside the shell** - version and GitHub live in the sidebar foot.
 
 ## Elevation & Depth
@@ -321,15 +326,15 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 ### Buttons
 
-**`button-primary`** (`.btn-primary`, `.button.primary`) - Background `{colors.primary}`, text `{colors.on-primary}`, `{typography.button}`, padding 12px × 20px, height 40px, `{rounded.md}`. Hover and press: `{colors.primary-active}`. Lime with graphite label in dark, graphite with lime label in light (see Signal Layer).
+**`button-primary`** (`.btn-primary`) - Background `{colors.primary}`, text `{colors.on-primary}`, `{typography.button}`, padding 12px × 20px, height 40px, `{rounded.md}`. Hover and press: `{colors.primary-active}`. Lime with graphite label in dark, graphite with lime label in light (see Signal Layer).
 
-**`button-secondary`** (`.btn-secondary`, `.button`) - Background `{colors.surface}`, text `{colors.ink}`, 1px `{colors.hairline}` border, same metrics as primary. Hover: border `{colors.ink}`.
+**`button-secondary`** (`.btn-secondary`) - Background `{colors.surface}`, text `{colors.ink}`, 1px `{colors.hairline}` border, same metrics as primary. Hover: border `{colors.ink}`.
 
 **`button-danger`** (`.btn-danger`) - Outlined: transparent background, `{colors.danger}` text and border. Hover and press fill with `{colors.danger}`, text `{colors.on-primary}`. Only for destructive actions, always behind a `dialog`.
 
 **`button-disabled`** (`:disabled` on every button variant) - Background and border `{colors.surface-strong}`, text `{colors.ink-mute}`, `cursor: not-allowed`, no hover change. Used while a request runs (secret create/reveal, upload options save, row delete).
 
-**`button-icon-circular`** (`.theme-toggle`, `.icon-btn`, `.upload-copy`) - 36 × 36px, `{rounded.full}`, hairline border, 16px icon in `{colors.ink-mute}`. Floating (theme toggle) on `{colors.surface}`, inline (row menu trigger, secret delete, copy) on transparent. `.icon-btn.danger` uses `{colors.danger}` and fills on hover. The toast close button uses the same shape at 24px.
+**`button-icon-circular`** (`.theme-toggle`, `.icon-btn`) - 36 × 36px, `{rounded.full}`, hairline border, 16px icon in `{colors.ink-mute}`. Floating (theme toggle) on `{colors.surface}`, inline (row actions, copy) on transparent. Every icon button carries a `data-tooltip` and an `aria-label` that names its object ("Delete user pascal"). `.icon-btn.danger` uses `{colors.danger}` and fills on hover. The toast close button uses the same shape at 24px.
 
 **`text-link`** (`a`, `.link`) - `{colors.link}` (lime in dark, olive in light). Links **inside running text** (`.link`, `.tier-hint a`, the dropzone "browse") are underlined at rest, offset 2px: next to `ink-mute` text the link colour alone is not a sufficient cue (olive on #66666c is 1.13:1). Standalone links (nav, footer, upload result URL, `.setup-steps` cancel) carry no underline at rest and underline on hover. `.link` is the button-as-link variant for inline actions.
 
@@ -345,9 +350,23 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 **`qr-code`** - 240px image, 12px padding, hairline border, `{rounded.md}`. Background stays white in both themes (`{colors.on-dark}`, the theme-independent white) so scanners get full contrast.
 
-**`data-table`** (`.admin-table`, `.users-table`) - `{typography.body-sm}`, cells 12px × 10px, rows divided by `{colors.hairline-soft}`, sticky header in the table-header style on `{colors.surface-soft}`. Wrapped in a `card` with zero padding and horizontal scroll. The admin file list keeps its name column flexible with an ellipsis and stacks the MIME type below the name as a muted `{typography.caption}` line (`.cell-sub`), so all columns fit the shell from 1280px up. Its row actions sit in a `row-menu`.
+**`data-table`** (`.data-table` inside a `table-card`) - The one table for every list (files, deleted files, secrets, users, API tokens). `{typography.body-sm}`, cells 12px × 10px with `{spacing.lg}` on the outer edges, rows divided by `{colors.hairline-soft}`, the last row without a divider, sticky header in the table-header style on `{colors.surface-soft}`, row hover `{colors.surface-soft}`. `table-card` is a `card` with zero padding and horizontal scroll; a `card-title` inside it gets the card padding back. Cell roles: `cell-name` (flexible, ellipsis, `{colors.ink}`), `cell-sub` (secondary line under the name, `{typography.body-xs}` / `{colors.ink-mute}`), `cell-num` (right-aligned), `cell-meta` (`{typography.body-xs}` / `{colors.ink-mute}`), `cell-actions` (as narrow as its buttons, header visually hidden).
+
+- **Row actions:** one action = one `icon-btn`, two actions = two `icon-btn`s side by side (`row-actions`), three or more = a `row-menu`. Destructive actions use `icon-btn.danger` (`trash-2`) or the last, red `row-menu` item, always behind a `dialog`.
+- **Times:** relative and written out ("just now", "5 minutes ago", "in 6 days", "never"); from 7 days on the date `TT.MM.JJJJ`. The exact `TT.MM.JJJJ HH:MM` sits in the cell's `data-tooltip`.
+- **Empty list:** no table and no header, the `empty-state` takes its place.
+
+**`empty-state`** - What is missing plus the next step, in `{typography.body-sm}` / `{colors.ink-mute}`, centered: "No files yet. Upload one on the upload page." As a standalone `card.empty-state` (padding `{spacing.xl}` × `{spacing.md}`) when a whole list is empty, as a plain `p.empty-state` inside a `table-card` when a filter matches nothing ("No files match the filter").
+
+**`card-title`** (`h2.card-title`) - `{typography.title-md}`, `{colors.ink}`, `{spacing.md}` below. Names the card's purpose ("Sign in", "Add user", "API tokens"). `card-intro` under it: `{typography.body-sm}` / `{colors.ink-mute}`.
+
+**`status-line`** - A `badge-pill` with the state ("On", "Off") followed by muted context ("Default", "Since 03.12.2026 14:05, 8 recovery codes left"). For states only; never a bare "Status:" label.
+
+**`disclosure`** (`details.disclosure`) - Secondary or risky actions folded away inside a card (regenerate recovery codes, disable 2FA, recovery code at sign-in). Summary in `{typography.body-sm}` / `{colors.ink-mute}`, `{colors.ink}` on hover.
 
 ### Inputs & Forms
+
+**`field`** (`div.field` > `label.field-label` + `.field-input` + optional `p.field-hint`) - The one form field. `.field-input` is the only input class, for text, password, number and select. Hint in `{typography.body-xs}` / `{colors.ink-mute}`, no trailing period. Fields stack with `{spacing.md}`; the buttons follow in `form-actions` (flex, `{spacing.xs}` gap, `{spacing.lg}` above), primary first.
 
 **`text-input`** - Background `{colors.canvas}`, text `{colors.ink}`, `{typography.body-md}`, `{rounded.md}`, padding 10px × 14px, height 40px, 1px `{colors.hairline}` border. The visible label is mandatory (hairline alone is below 3:1).
 
@@ -359,7 +378,7 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 ### Navigation
 
-**`nav-pill-group`** + **`category-tab`** - Upload / Secret switcher on the homepage. Wrapper: `{colors.surface-soft}`, padding 6px, `{rounded.pill}`. Tab: padding 8px × 14px, `{rounded.pill}` (pill-in-pill, the tab follows the wrapper's curve), inactive `{colors.ink-mute}`. Active: `{colors.canvas}` background, `{colors.ink}` text, `{shadow.sm}`.
+**`nav-pill-group`** + **`category-tab`** - Files / Secrets switcher on the homepage and in the admin file area, where it sits left-aligned under the page head. Wrapper: `{colors.surface-soft}`, padding 6px, `{rounded.pill}`. Tab: padding 8px × 14px, `{rounded.pill}` (pill-in-pill, the tab follows the wrapper's curve), inactive `{colors.ink-mute}`. Active: `{colors.canvas}` background, `{colors.ink}` text, `{shadow.sm}`.
 
 **`sidebar`** - See `App Shell`.
 
@@ -372,17 +391,19 @@ Dates `TT.MM.JJJJ`, straight quotes only, plain hyphens, URLs English.
 
 Stack bottom-right on desktop (`{spacing.lg}` from the edges, above the footer bar), bottom-center on mobile (< 768px). Max 3 visible. Auto-dismiss 4s (success, neutral), 6s (warning), never for danger. Hover pauses the timer. No toasts on page load - except the result of the action that caused a post-redirect page (settings saved, secret deleted via `data-flash`).
 
-**`flash`** (`.flash`, `.flash-ok`, `.flash-error`) - Inline page-level result on login, TOTP, account and 2FA pages. `{colors.surface-card}`, 1px border, `{rounded.md}`, padding 12px × 14px, `{typography.body-sm}`. `flash-ok`: `{colors.success}` border, text `{colors.ink-soft}`. `flash-error`: `{colors.danger}` border and text. No semantic tinted fill - the colour sits on the border.
+**`flash`** (`.flash`, `.flash-ok`, `.flash-error`) - Inline result inside the card of the signed-out flows only: login, TOTP and 2FA setup, where the message belongs to the credentials just entered. `{colors.surface-card}`, 1px border, `{rounded.md}`, padding 12px × 14px, `{typography.body-sm}`. `flash-ok`: `{colors.success}` border, text `{colors.ink-soft}`. `flash-error`: `{colors.danger}` border and text. Everywhere else, including Account, the result of an action is a `toast` (`data-flash` / `data-flash-error` on `body`). A single rejected field (wrong file password) is a `field-error`, not a flash.
+
+**Messages** - Every write action ends in a toast. Success: past tense, short ("User pascal added"). Errors: what failed plus the next step ("Deleting the user failed: ...", "The form could not be read, reload the page and try again"). No trailing period on single-line messages.
 
 **`tooltip`** - Declared with `data-tooltip="..."`, never the native `title` attribute. One shared bubble: background `{colors.ink}`, text `{colors.canvas}`, 12px / 500, padding 4px × 8px, `{rounded.sm}`, `{shadow.md}`, max-width 280px. Appears above the trigger, flips below near the top edge, no arrow, no animation. Also on keyboard focus; hides on pointer down, click, scroll or Escape. Icon-only controls carry an `aria-label` too.
 
-**`dialog`** - Replaces native `confirm()` / `alert()`. Shell `modal-backdrop` + `modal`: `{colors.surface}`, hairline border, `{rounded.lg}`, `{shadow.md}`. Sizes: small (`modal-sm`, 420px) for confirmations, default (680px) for the changelog. Title `{typography.title-md}`, message `{typography.body-md}`, footer with cancel (`button-secondary`) left and action (`button-primary` or `button-danger`) right. Escape and backdrop click cancel, Tab is trapped, focus returns to the trigger. API: `dialog.confirm({...})`, `dialog.alert({...})`; forms route their submit through it with `data-confirm`.
+**`dialog`** - Replaces native `confirm()` / `alert()`. Shell `modal-backdrop` + `modal`: `{colors.surface}`, hairline border, `{rounded.lg}`, `{shadow.md}`. Sizes: small (`modal-sm`, 420px) for confirmations, default (680px) for the changelog. Title `{typography.title-md}`, message `{typography.body-md}`, optional form fields below it, footer with cancel (`button-secondary`) left and action (`button-primary` or `button-danger`) right. Escape and backdrop click cancel, Tab is trapped, focus returns to the trigger. API: `dialog.confirm({...})`, `dialog.alert({...})`; forms route their submit through it with `data-confirm` (plus `data-confirm-title`, `data-confirm-label`, `data-confirm-danger`). A `[data-dialog-fields]` block inside the form moves into the dialog and is validated there before submit (reset password). `data-alert` on a button opens an explanatory alert instead of an action ("you cannot delete yourself"). The confirm label repeats the action with its object ("Delete user", "Revoke token"), the message names the consequence.
 
 ### Tags / Badges
 
 **`row-menu`** (`.row-menu-btn`, `.row-menu`) - Bundles a table row's actions behind one `button-icon-circular` with `ellipsis-vertical` (tooltip "Actions"). Panel: `{colors.surface}`, hairline border, `{rounded.md}`, `{shadow.md}`, padding 4px, min-width 192px, fixed under the trigger and right-aligned, flips above near the bottom edge. Items: 14px icon + label in `{typography.body-sm}` / `{colors.ink}`, padding 8px, `{rounded.sm}`, hover and focus `{colors.surface-soft}`. Destructive items come last in `{colors.danger}`, behind a hairline separator. Opens with click or Arrow keys and focuses the first item; arrows, Home and End move, Escape closes and returns focus to the trigger; outside click, Tab, scroll and resize close it.
 
-**`badge-pill`** (`.users-badge`, `.heartbeat-pill`) - Background `{colors.surface-soft}` (badges sit on cards, so they need the next step up), text `{colors.ink}`, `{typography.caption}`, `{rounded.pill}`, padding 4px × 12px.
+**`badge-pill`** (`.badge`) - Background `{colors.surface-soft}` (badges sit on cards, so they need the next step up), 1px `{colors.hairline}` border, text `{colors.ink}`, `{typography.caption}`, `{rounded.pill}`, padding 4px × 12px. `badge-success` swaps the border to `{colors.success}` for an active state ("On"). Also marks the signed-in user in the users table ("you").
 
 **`eyebrow`** - `{typography.eyebrow}` in `{colors.link}`. Used for section labels inside the changelog modal.
 
@@ -464,5 +485,4 @@ Lime is never text on a light surface (1.28:1 on white). Project specifics:
 
 - Inter 600 stands in for a Display face. A licensed face would keep weight 600 and the tracking.
 - Hairlines use rgba notation so one value works on every graphite step.
-- No empty-state component spec yet; empty admin lists use a plain `card` with muted text.
 - Media previews (image, video, audio, markdown, sandbox) render the file's own chrome inside a `card`; their internals are out of scope.

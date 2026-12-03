@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"path"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -28,7 +27,6 @@ type adminFileRow struct {
 	UploadedHuman     string
 	Downloads         int
 	MaxDownloads      int
-	Remaining         string
 	LastDownloadedAt  time.Time
 	LastDownloadHuman string
 	ExpiresAt         time.Time
@@ -78,7 +76,7 @@ func (s *Server) adminFilesHandler(w http.ResponseWriter, r *http.Request) {
 			Size:          e.Size,
 			SizeHuman:     formatSize(e.Size),
 			UploadedAt:    e.UploadedAt,
-			UploadedHuman: lastDownloadLabel(e.UploadedAt),
+			UploadedHuman: agoLabel(e.UploadedAt),
 		}
 
 		var meta metadata
@@ -87,12 +85,11 @@ func (s *Server) adminFilesHandler(w http.ResponseWriter, r *http.Request) {
 				row.ContentType, _, _ = strings.Cut(meta.ContentType, ";")
 				row.Downloads = meta.Downloads
 				row.MaxDownloads = meta.MaxDownloads
-				row.Remaining = remainingDownloadsLabel(meta)
 				row.ExpiresAt = meta.MaxDate
 				row.ExpiresHuman = expiresLabel(meta)
 				row.Expired = !meta.MaxDate.IsZero() && time.Now().After(meta.MaxDate)
 				row.LastDownloadedAt = meta.LastDownloadedAt
-				row.LastDownloadHuman = lastDownloadLabel(meta.LastDownloadedAt)
+				row.LastDownloadHuman = agoLabel(meta.LastDownloadedAt)
 				row.Uploader = meta.Uploader
 				row.Protected = meta.PasswordHash != ""
 
@@ -127,72 +124,11 @@ func (s *Server) adminFilesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// remainingDownloadsLabel formats how many downloads are still allowed.
-func remainingDownloadsLabel(m metadata) string {
-	if m.MaxDownloads == -1 {
-		return "unlimited"
-	}
-	left := m.MaxDownloads - m.Downloads
-	if left < 0 {
-		left = 0
-	}
-	return strconv.Itoa(left) + " / " + strconv.Itoa(m.MaxDownloads)
-}
-
-// lastDownloadLabel renders a relative-time string for the most recent
-// download, or a placeholder for files that have never been downloaded.
-func lastDownloadLabel(t time.Time) string {
-	if t.IsZero() {
-		return "never"
-	}
-	since := time.Since(t)
-	switch {
-	case since < time.Minute:
-		return "just now"
-	case since < time.Hour:
-		mins := int(since.Minutes())
-		if mins == 1 {
-			return "1 min ago"
-		}
-		return strconv.Itoa(mins) + " min ago"
-	case since < 24*time.Hour:
-		hours := int(since.Hours())
-		if hours == 1 {
-			return "1h ago"
-		}
-		return strconv.Itoa(hours) + "h ago"
-	case since < 7*24*time.Hour:
-		days := int(since.Hours() / 24)
-		if days == 1 {
-			return "1 day ago"
-		}
-		return strconv.Itoa(days) + " days ago"
-	default:
-		return t.Format("2006-01-02")
-	}
-}
-
-// expiresLabel formats the auto-purge date for the dashboard.
 func expiresLabel(m metadata) string {
 	if m.MaxDate.IsZero() {
-		return "auto-purge default"
+		return "server default"
 	}
-	delta := time.Until(m.MaxDate)
-	if delta < 0 {
-		return "expired"
-	}
-	days := int(delta.Hours() / 24)
-	if days < 1 {
-		hours := int(delta.Hours())
-		if hours < 1 {
-			return "<1h"
-		}
-		return strconv.Itoa(hours) + "h"
-	}
-	if days == 1 {
-		return "1 day"
-	}
-	return strconv.Itoa(days) + " days"
+	return untilLabel(m.MaxDate)
 }
 
 // recentDeletions returns up to 50 of the most recent deletions, newest
@@ -217,7 +153,7 @@ func (s *Server) recentDeletions() []adminDeletion {
 			Filename:   r.Filename,
 			Token:      r.Token,
 			DeletedAt:  r.DeletedAt,
-			DeletedAgo: lastDownloadLabel(r.DeletedAt),
+			DeletedAgo: agoLabel(r.DeletedAt),
 			Downloads:  r.Downloads,
 			Size:       r.Size,
 			SizeHuman:  formatSize(r.Size),

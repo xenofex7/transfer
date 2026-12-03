@@ -6,7 +6,7 @@ description: What the self-hosted transfer software stores and sends, and what t
 
 # Privacy
 
-Last updated: 02.12.2026
+Last updated: 03.12.2026
 {: .updated}
 
 transfer is software that operators run on their own servers. This page explains what the software stores and sends, and what this website collects. It does not cover a specific transfer instance: whoever runs an instance is responsible for it and can link their own privacy policy in the footer via the admin settings.
@@ -31,7 +31,7 @@ Operators can turn it off in `/admin/settings`, or with `UMAMI_HEARTBEAT=off`, a
 
 These are off unless the operator configures them:
 
-- **Visitor analytics**: with `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` set, public pages load the operator's Umami script. Admin pages never do.
+- **Visitor analytics**: with `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID` set, public pages load the operator's Umami script. Admin and account pages never do.
 - **Webhooks**: with `UPLOAD_WEBHOOK_URL` set, the server posts upload, download and delete events to the operator's endpoint.
 
 ## This website

@@ -37,8 +37,9 @@
       '</div>';
     backdrop.querySelector('.modal-title').textContent = opts.title || '';
     var bodyText = backdrop.querySelector('.modal-body p');
-    if (opts.body) bodyText.parentNode.replaceChild(opts.body, bodyText);
-    else bodyText.textContent = opts.message || '';
+    if (opts.message) bodyText.textContent = opts.message;
+    else bodyText.parentNode.removeChild(bodyText);
+    if (opts.body) backdrop.querySelector('.modal-body').appendChild(opts.body);
 
     var actions = backdrop.querySelector('.modal-actions');
     var cancelBtn = null;
@@ -65,10 +66,20 @@
         resolve(result);
       }
 
+      function confirm() {
+        if (opts.validate && !opts.validate()) return;
+        finish(true);
+      }
+
       function onKey(e) {
         if (e.key === 'Escape') {
           e.preventDefault();
           finish(false);
+          return;
+        }
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && backdrop.contains(e.target)) {
+          e.preventDefault();
+          confirm();
           return;
         }
         if (e.key !== 'Tab') return;
@@ -95,7 +106,7 @@
       });
       backdrop.querySelector('.modal-close').addEventListener('click', function () { finish(false); });
       if (cancelBtn) cancelBtn.addEventListener('click', function () { finish(false); });
-      confirmBtn.addEventListener('click', function () { finish(true); });
+      confirmBtn.addEventListener('click', confirm);
 
       var firstField = opts.body && opts.body.querySelector('input, select, textarea');
       (firstField || (opts.danger && cancelBtn ? cancelBtn : confirmBtn)).focus();
@@ -109,6 +120,7 @@
         title: opts.title,
         message: opts.message,
         body: opts.body,
+        validate: opts.validate,
         confirmLabel: opts.confirmLabel || 'Confirm',
         cancelLabel: opts.cancelLabel || 'Cancel',
         danger: !!opts.danger,
@@ -132,18 +144,35 @@
     e.preventDefault();
     if (form.dataset.confirmState === 'open') return;
     form.dataset.confirmState = 'open';
+    var fields = form.querySelector('[data-dialog-fields]');
+    var pristine = fields ? fields.innerHTML : '';
+    if (fields) fields.hidden = false;
     window.dialog.confirm({
       title: form.dataset.confirmTitle || 'Please confirm',
       message: form.dataset.confirm,
+      body: fields,
+      validate: fields && window.forms ? function () { return window.forms.validate(fields); } : null,
       confirmLabel: form.dataset.confirmLabel || 'Confirm',
       danger: form.hasAttribute('data-confirm-danger'),
     }).then(function (ok) {
+      if (fields) {
+        fields.hidden = true;
+        form.appendChild(fields);
+      }
       if (!ok) {
+        if (fields) fields.innerHTML = pristine;
         delete form.dataset.confirmState;
         return;
       }
       form.dataset.confirmState = 'ok';
       form.submit();
     });
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-alert]');
+    if (!btn) return;
+    e.preventDefault();
+    window.dialog.alert({ title: btn.dataset.alertTitle, message: btn.dataset.alert });
   });
 })();

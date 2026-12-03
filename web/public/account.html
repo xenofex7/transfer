@@ -9,69 +9,27 @@
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{asset "/styles/main.css"}}">
   {{theme_bootstrap}}
-  {{umami_script}}
 </head>
-<body>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
-  <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
-      <div class="sidebar-brand">
-        <a class="logo-link" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-        <button class="sidebar-icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close menu" data-tooltip="Close menu"><i data-lucide="x"></i></button>
-      </div>
-      <nav class="sidebar-nav">
-        <a class="sidebar-link" href="/admin/files"><i data-lucide="files"></i><span>Files</span></a>
-        <a class="sidebar-link" href="/admin/users"><i data-lucide="users"></i><span>Users</span></a>
-        <a class="sidebar-link" href="/admin/settings"><i data-lucide="settings"></i><span>Settings</span></a>
-        <a class="sidebar-link is-active" href="/account" aria-current="page"><i data-lucide="user"></i><span>Account</span></a>
-        <div class="sidebar-sep" role="separator"></div>
-        <a class="sidebar-link" href="/"><i data-lucide="upload"></i><span>Upload page</span></a>
-      </nav>
-      <div class="sidebar-foot">
-        <div class="sidebar-user">
-          <span class="sidebar-user-name" data-tooltip="{{.CurrentUser}}">{{.CurrentUser}}</span>
-          <form method="post" action="/logout" class="inline-form">
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <button class="sidebar-icon-btn" type="submit" data-tooltip="Sign out" aria-label="Sign out"><i data-lucide="log-out"></i></button>
-          </form>
-        </div>
-        <div class="sidebar-meta">
-          <span>{{if build_version}}{{build_version}}{{end}}</span>
-          <a class="sidebar-icon-btn" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener" data-tooltip="Source on GitHub" aria-label="Source on GitHub"><i data-lucide="git-branch"></i></a>
-        </div>
-      </div>
-    </aside>
-    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
-
-    <div class="app-main">
-      <header class="topbar">
-        <button class="topbar-menu" id="sidebar-open" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" data-tooltip="Open menu"><i data-lucide="menu"></i></button>
-        <a class="topbar-brand" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-      </header>
-
+<body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashErr}} data-flash-error="{{.}}"{{end}}>
+{{template "shell-sidebar" (shell "account" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
           <h1 class="page-title">Account</h1>
-          <span class="page-count">signed in as {{.CurrentUser}}</span>
         </header>
-
-        {{if .FlashErr}}<p class="flash flash-error" role="alert">{{.FlashErr}}</p>{{end}}
-        {{if .Flash}}<p class="flash flash-ok">{{.Flash}}</p>{{end}}
 
         {{if .NewToken}}
         <section class="card card-emphasis">
-          <h2 class="settings-section-title">New API token</h2>
-          <p>This is the only time the token will be shown. Copy it now.</p>
+          <h2 class="card-title">New API token</h2>
+          <p class="card-intro">Shown only this once. Copy it now.</p>
           <pre class="token-output">{{.NewToken}}</pre>
-          <p class="muted">Use it as the password in HTTP Basic Auth:
-            <code>curl --user {{.CurrentUser}}:{{.NewToken}} ...</code></p>
+          <p class="field-hint">Use it as the password in HTTP Basic Auth: <code>curl --user {{.CurrentUser}}:{{.NewToken}} ...</code></p>
         </section>
         {{end}}
 
         {{if .NewRecovery}}
         <section class="card card-emphasis">
-          <h2 class="settings-section-title">New recovery codes</h2>
-          <p>Save these somewhere safe. Each code works exactly once.</p>
+          <h2 class="card-title">New recovery codes</h2>
+          <p class="card-intro">Save them somewhere safe. Each code works once.</p>
           <ul class="recovery-list">
             {{range .NewRecovery}}<li><code>{{.}}</code></li>{{end}}
           </ul>
@@ -79,93 +37,89 @@
         {{end}}
 
         <section class="card">
-          <h2 class="settings-section-title">Two-factor authentication</h2>
+          <h2 class="card-title">Two-factor authentication</h2>
           {{if .TOTPEnabled}}
-            <p>Status: <strong>enabled</strong>{{if .TOTPEnabledAt}} since {{.TOTPEnabledAt}}{{end}}</p>
-            <p>Recovery codes remaining: <strong>{{.RecoveryLeft}}</strong></p>
+          <p class="status-line">
+            <span class="badge badge-success">On</span>
+            <span class="muted">{{if not .TOTPEnabledAt.IsZero}}Since {{datetime .TOTPEnabledAt}}, {{end}}{{.RecoveryLeft}} recovery code{{if ne .RecoveryLeft 1}}s{{end}} left</span>
+          </p>
 
-            <details>
-              <summary>Disable two-factor authentication</summary>
-              <form method="post" action="/account/2fa/disable" class="card-form" novalidate>
-                <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-                <p class="muted">Confirm by entering a current authenticator code or a recovery code.</p>
-                <label class="field">
-                  <span class="field-label">Authenticator code</span>
-                  <input class="field-input" type="text" name="code" inputmode="numeric"
-                         pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" data-error="Digits only">
-                </label>
-                <label class="field">
-                  <span class="field-label">or recovery code</span>
-                  <input class="field-input" type="text" name="recovery"
-                         placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters">
-                </label>
+          <details class="disclosure">
+            <summary>Regenerate recovery codes</summary>
+            <form method="post" action="/account/2fa/recovery/regenerate" novalidate
+                  data-confirm="Your current recovery codes stop working immediately."
+                  data-confirm-title="Regenerate recovery codes" data-confirm-label="Regenerate codes" data-confirm-danger>
+              <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+              <div class="field">
+                <label class="field-label" for="regen-code">Authenticator code</label>
+                <input id="regen-code" class="field-input" type="text" name="code" inputmode="numeric"
+                       pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" required data-error="Digits only">
+              </div>
+              <div class="form-actions">
+                <button class="btn-secondary" type="submit">Regenerate codes</button>
+              </div>
+            </form>
+          </details>
+
+          <details class="disclosure">
+            <summary>Disable two-factor authentication</summary>
+            <form method="post" action="/account/2fa/disable" novalidate
+                  data-confirm="Signing in will only need your password again."
+                  data-confirm-title="Disable 2FA" data-confirm-label="Disable 2FA" data-confirm-danger>
+              <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+              <div class="field">
+                <label class="field-label" for="disable-code">Authenticator code</label>
+                <input id="disable-code" class="field-input" type="text" name="code" inputmode="numeric"
+                       pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" data-error="Digits only">
+              </div>
+              <div class="field">
+                <label class="field-label" for="disable-recovery">Or recovery code</label>
+                <input id="disable-recovery" class="field-input" type="text" name="recovery"
+                       placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters">
+                <p class="field-hint">Enter one of the two</p>
+              </div>
+              <div class="form-actions">
                 <button class="btn-danger" type="submit">Disable 2FA</button>
-              </form>
-            </details>
-
-            <details>
-              <summary>Regenerate recovery codes</summary>
-              <form method="post" action="/account/2fa/recovery/regenerate" class="card-form" novalidate>
-                <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-                <p class="muted">Existing codes will stop working immediately.</p>
-                <label class="field">
-                  <span class="field-label">Authenticator code</span>
-                  <input class="field-input" type="text" name="code" inputmode="numeric"
-                         pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" required data-error="Digits only">
-                </label>
-                <button class="btn-secondary" type="submit">Regenerate</button>
-              </form>
-            </details>
+              </div>
+            </form>
+          </details>
           {{else}}
-            <p>Status: <strong>not enabled</strong></p>
-            <p>A second factor protects this account if your password is ever leaked.</p>
+          <p class="status-line"><span class="badge">Off</span></p>
+          <p class="card-intro">A second factor protects this account if the password leaks.</p>
+          <div class="form-actions">
             <a class="btn-primary" href="/account/2fa/setup">Set up 2FA</a>
-          {{end}}
-        </section>
-
-        <section class="card">
-          <h2 class="settings-section-title">API tokens</h2>
-          <p class="muted">Use API tokens with <code>curl</code> or the transfer CLI instead of your password. Each token is independently revocable.</p>
-
-          <form method="post" action="/account/tokens" class="card-form" novalidate>
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <label class="field">
-              <span class="field-label">Token name</span>
-              <input class="field-input" type="text" name="name" maxlength="64"
-                     placeholder="e.g. laptop curl" required>
-            </label>
-            <label class="field">
-              <span class="field-label">Expires after (days, optional)</span>
-              <input class="field-input" type="number" name="expires_days" min="1" max="3650"
-                     placeholder="never">
-            </label>
-            <button class="btn-primary" type="submit">Create token</button>
-          </form>
-
-          {{if not .Tokens}}
-          <p class="muted">No tokens yet</p>
+          </div>
           {{end}}
         </section>
 
         {{if .Tokens}}
-        <section class="card admin-table-wrap">
-          <table class="admin-table">
+        <section class="card table-card">
+          <h2 class="card-title">API tokens</h2>
+          <table class="data-table">
             <thead>
-              <tr><th>Name</th><th>ID</th><th>Created</th><th>Last used</th><th>Expires</th><th></th></tr>
+              <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>Created</th>
+                <th>Last used</th>
+                <th>Expires</th>
+                <th class="cell-actions"><span class="visually-hidden">Actions</span></th>
+              </tr>
             </thead>
             <tbody>
               {{range .Tokens}}
               <tr>
-                <td>{{.Name}}</td>
-                <td><code>{{.ID}}</code></td>
-                <td>{{.CreatedAt}}</td>
-                <td>{{if .LastUsedAt}}{{.LastUsedAt}}{{else}}<span class="muted">never</span>{{end}}</td>
-                <td>{{if .ExpiresAt}}{{.ExpiresAt}}{{else}}<span class="muted">never</span>{{end}}</td>
-                <td>
-                  <form method="post" action="/account/tokens/{{.ID}}/delete" class="inline-form"
-                        data-confirm="Revoke this token?" data-confirm-title="Revoke token" data-confirm-label="Revoke" data-confirm-danger>
+                <td class="cell-name" data-tooltip="{{.Name}}">{{.Name}}</td>
+                <td class="cell-meta"><code>{{.ID}}</code></td>
+                <td class="cell-meta" data-tooltip="{{datetime .CreatedAt}}">{{ago .CreatedAt}}</td>
+                <td class="cell-meta"{{if not .LastUsedAt.IsZero}} data-tooltip="{{datetime .LastUsedAt}}"{{end}}>{{ago .LastUsedAt}}</td>
+                <td class="cell-meta"{{if not .ExpiresAt.IsZero}} data-tooltip="{{datetime .ExpiresAt}}"{{end}}>{{until .ExpiresAt}}</td>
+                <td class="cell-actions">
+                  <form method="post" action="/account/tokens/{{.ID}}/delete" class="row-actions"
+                        data-confirm="Revoke token {{.Name}}? Scripts that use it can no longer sign in."
+                        data-confirm-title="Revoke token" data-confirm-label="Revoke token" data-confirm-danger>
                     <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
-                    <button class="link danger" type="submit">Revoke</button>
+                    <button class="icon-btn danger" type="submit" data-tooltip="Revoke token" aria-label="Revoke token {{.Name}}"><i data-lucide="trash-2"></i></button>
                   </form>
                 </td>
               </tr>
@@ -174,15 +128,27 @@
           </table>
         </section>
         {{end}}
-      </main>
-    </div>
-  </div>
 
-  <script src="{{asset "/scripts/sidebar.js"}}" defer></script>
-  <script src="{{asset "/scripts/lucide.min.js"}}" defer></script>
-  <script src="{{asset "/scripts/tooltip.js"}}" defer></script>
-  <script src="{{asset "/scripts/dialog.js"}}" defer></script>
-  <script src="{{asset "/scripts/forms.js"}}" defer></script>
-  <script src="{{asset "/scripts/theme-toggle.js"}}" defer></script>
+        <section class="card">
+          <h2 class="card-title">Create API token</h2>
+          <p class="card-intro">Use API tokens with <code>curl</code> or the transfer CLI instead of your password. Each token can be revoked on its own.</p>
+          <form method="post" action="/account/tokens" novalidate>
+            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+            <div class="field">
+              <label class="field-label" for="token-name">Name</label>
+              <input id="token-name" class="field-input" type="text" name="name" maxlength="64" placeholder="laptop curl" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="token-days">Expires after (days)</label>
+              <input id="token-days" class="field-input" type="number" name="expires_days" min="1" max="3650" placeholder="never">
+              <p class="field-hint">Leave empty for a token that does not expire</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" type="submit">Create token</button>
+            </div>
+          </form>
+        </section>
+      </main>
+{{template "shell-end"}}
 </body>
 </html>

@@ -12,7 +12,7 @@
   {{umami_script}}
 </head>
 <body>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
+  <button class="theme-toggle" type="button" aria-label="Switch theme" data-tooltip="Switch theme"><i data-lucide="monitor"></i></button>
   <main class="page">
     <header class="preview-head">
       <a class="logo-link" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
@@ -20,13 +20,13 @@
       <p class="meta-inline">
         <span class="content-type">{{.ContentType}}</span>
         <span class="dot">&middot;</span>
-        <span class="size">{{.ContentLength}} bytes</span>
+        <span class="size">{{size .ContentLength}}</span>
       </p>
     </header>
 
     <section class="card actions">
-      <a class="button primary" href="{{.URLGet}}" download>Download</a>
-      <a class="button" href="{{.URL}}" target="_blank" rel="noopener">Open in new tab</a>
+      <a class="btn-primary" href="{{.URLGet}}" download>Download</a>
+      <a class="btn-secondary" href="{{.URL}}" target="_blank" rel="noopener">Open in new tab</a>
     </section>
 
     <section class="card qr">
@@ -39,13 +39,7 @@
       <code class="url-value">{{.URL}}</code>
     </section>
 
-    <footer class="footer">
-      <span class="footer-version">{{if build_version}}{{build_version}}{{end}}</span>
-      <span class="footer-mid">{{with contact_url}}<a href="{{.}}">contact</a>{{end}}{{with privacy_url}}<a href="{{.}}">privacy</a>{{end}}</span>
-      <a class="footer-link" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener">
-        <i data-lucide="git-branch"></i><span>source on github</span>
-      </a>
-    </footer>
+{{template "public-footer"}}
   </main>
   <script src="{{asset "/scripts/lucide.min.js"}}" defer></script>
   <script src="{{asset "/scripts/toast.js"}}" defer></script>

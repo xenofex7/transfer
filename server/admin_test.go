@@ -105,24 +105,7 @@ func TestAdminFilesHandlerEmpty(t *testing.T) {
 	}
 }
 
-func TestRemainingDownloadsLabel(t *testing.T) {
-	cases := []struct {
-		m    metadata
-		want string
-	}{
-		{metadata{MaxDownloads: -1}, "unlimited"},
-		{metadata{MaxDownloads: 10, Downloads: 3}, "7 / 10"},
-		{metadata{MaxDownloads: 5, Downloads: 5}, "0 / 5"},
-		{metadata{MaxDownloads: 5, Downloads: 99}, "0 / 5"},
-	}
-	for _, c := range cases {
-		if got := remainingDownloadsLabel(c.m); got != c.want {
-			t.Errorf("remainingDownloadsLabel(%+v) = %q, want %q", c.m, got, c.want)
-		}
-	}
-}
-
-func TestLastDownloadLabel(t *testing.T) {
+func TestAgoLabel(t *testing.T) {
 	now := time.Now()
 	cases := []struct {
 		name string
@@ -131,12 +114,14 @@ func TestLastDownloadLabel(t *testing.T) {
 	}{
 		{"never", time.Time{}, "never"},
 		{"just now", now.Add(-30 * time.Second), "just now"},
-		{"5 min ago", now.Add(-5 * time.Minute), "5 min ago"},
-		{"3h ago", now.Add(-3 * time.Hour), "3h ago"},
-		{"2 days ago", now.Add(-48 * time.Hour), "2 days ago"},
+		{"one minute", now.Add(-90 * time.Second), "1 minute ago"},
+		{"5 minutes", now.Add(-5 * time.Minute), "5 minutes ago"},
+		{"3 hours", now.Add(-3 * time.Hour), "3 hours ago"},
+		{"2 days", now.Add(-48 * time.Hour), "2 days ago"},
+		{"older than a week", time.Date(2026, 1, 2, 10, 0, 0, 0, time.Local), "02.01.2026"},
 	}
 	for _, c := range cases {
-		if got := lastDownloadLabel(c.t); got != c.want {
+		if got := agoLabel(c.t); got != c.want {
 			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
 		}
 	}
@@ -148,9 +133,10 @@ func TestExpiresLabel(t *testing.T) {
 		m    metadata
 		want string
 	}{
-		{"zero MaxDate falls through to default", metadata{}, "auto-purge default"},
+		{"zero MaxDate falls through to default", metadata{}, "server default"},
 		{"already expired", metadata{MaxDate: time.Now().Add(-time.Hour)}, "expired"},
-		{"under one hour", metadata{MaxDate: time.Now().Add(30 * time.Minute)}, "<1h"},
+		{"under one hour", metadata{MaxDate: time.Now().Add(30*time.Minute + 30*time.Second)}, "in 30 minutes"},
+		{"one day", metadata{MaxDate: time.Now().Add(36 * time.Hour)}, "in 1 day"},
 	}
 	for _, c := range cases {
 		if got := expiresLabel(c.m); got != c.want {

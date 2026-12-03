@@ -11,106 +11,54 @@
   {{theme_bootstrap}}
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
-  <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
-      <div class="sidebar-brand">
-        <a class="logo-link" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-        <button class="sidebar-icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close menu" data-tooltip="Close menu"><i data-lucide="x"></i></button>
-      </div>
-      <nav class="sidebar-nav">
-        <a class="sidebar-link" href="/admin/files"><i data-lucide="files"></i><span>Files</span></a>
-        <a class="sidebar-link is-active" href="/admin/users" aria-current="page"><i data-lucide="users"></i><span>Users</span></a>
-        <a class="sidebar-link" href="/admin/settings"><i data-lucide="settings"></i><span>Settings</span></a>
-        <a class="sidebar-link" href="/account"><i data-lucide="user"></i><span>Account</span></a>
-        <div class="sidebar-sep" role="separator"></div>
-        <a class="sidebar-link" href="/"><i data-lucide="upload"></i><span>Upload page</span></a>
-      </nav>
-      <div class="sidebar-foot">
-        <div class="sidebar-user">
-          <span class="sidebar-user-name" data-tooltip="{{.CurrentUser}}">{{.CurrentUser}}</span>
-          <form method="post" action="/logout" class="inline-form">
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <button class="sidebar-icon-btn" type="submit" data-tooltip="Sign out" aria-label="Sign out"><i data-lucide="log-out"></i></button>
-          </form>
-        </div>
-        <div class="sidebar-meta">
-          <span class="footer-version" data-changelog>{{if build_version}}{{build_version}}{{end}}</span>
-          <a class="sidebar-icon-btn" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener" data-tooltip="Source on GitHub" aria-label="Source on GitHub"><i data-lucide="git-branch"></i></a>
-        </div>
-      </div>
-    </aside>
-    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
-
-    <div class="app-main">
-      <header class="topbar">
-        <button class="topbar-menu" id="sidebar-open" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" data-tooltip="Open menu"><i data-lucide="menu"></i></button>
-        <a class="topbar-brand" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-      </header>
-
+{{template "shell-sidebar" (shell "users" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
           <h1 class="page-title">Users</h1>
-          {{if .Users}}<span class="page-count">{{len .Users}} account{{if ne (len .Users) 1}}s{{end}}</span>{{end}}
+          {{if .Users}}<span class="page-count">{{len .Users}} user{{if ne (len .Users) 1}}s{{end}}</span>{{end}}
         </header>
 
         {{if not .Available}}
-        <section class="card">
-          <p class="settings-hint">User management is disabled because no htpasswd file is configured. Set <code>HTTP_AUTH_HTPASSWD</code> to enable.</p>
-        </section>
+        <section class="card empty-state">User management is off because no htpasswd file is configured. Set <code>HTTP_AUTH_HTPASSWD</code> to turn it on.</section>
         {{else}}
 
-        <section class="card">
-          <h2 class="settings-section-title">Add user</h2>
-          <form method="POST" action="/admin/users" class="settings-form" autocomplete="off" novalidate>
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <div class="settings-field">
-              <label for="new-username" class="settings-label">Username</label>
-              <input id="new-username" name="username" type="text" maxlength="64" required pattern="[A-Za-z0-9._-]+" autocomplete="off" data-error="Only letters, digits, dots, dashes and underscores">
-              <p class="settings-hint">Letters, digits, dot, dash and underscore. Max 64 characters.</p>
-            </div>
-            <div class="settings-field">
-              <label for="new-password" class="settings-label">Password</label>
-              <input id="new-password" name="password" type="password" minlength="8" maxlength="256" required autocomplete="new-password">
-              <p class="settings-hint">At least 8 characters.</p>
-            </div>
-            <div class="settings-actions">
-              <button type="submit" class="btn-primary">Add user</button>
-            </div>
-          </form>
-        </section>
-
         {{if .Users}}
-        <h2 class="settings-section-title">Existing users</h2>
-        <section class="card admin-table-wrap">
-          <table class="users-table">
+        <section class="card table-card">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>Username</th>
-                <th class="users-actions-col">Actions</th>
+                <th class="cell-actions"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {{range .Users}}
               <tr>
-                <td>
-                  <span class="users-name">{{.Name}}</span>
-                  {{if .IsCurrent}}<span class="users-badge">you</span>{{end}}
-                </td>
-                <td>
-                  <div class="users-actions">
-                  <form method="POST" action="/admin/users/{{.Name}}/password" class="users-inline-form" autocomplete="off" novalidate>
-                    <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
-                    <label class="visually-hidden" for="reset-{{.Name}}">New password for {{.Name}}</label>
-                    <input id="reset-{{.Name}}" type="password" name="password" placeholder="New password" minlength="8" maxlength="256" required autocomplete="new-password">
-                    <button type="submit" class="btn-secondary">Reset</button>
-                  </form>
-                  {{if not .IsCurrent}}
-                  <form method="POST" action="/admin/users/{{.Name}}/delete" class="users-inline-form" data-confirm="Delete user {{.Name}}? This cannot be undone." data-confirm-title="Delete user" data-confirm-label="Delete" data-confirm-danger>
-                    <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
-                    <button type="submit" class="btn-danger">Delete</button>
-                  </form>
-                  {{end}}
+                <td class="cell-name">{{.Name}}{{if .IsCurrent}} <span class="badge">you</span>{{end}}</td>
+                <td class="cell-actions">
+                  <div class="row-actions">
+                    <form method="POST" action="/admin/users/{{.Name}}/password" autocomplete="off" novalidate
+                          data-confirm="Sets a new password for {{.Name}} and signs them out on all devices."
+                          data-confirm-title="Reset password" data-confirm-label="Reset password">
+                      <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
+                      <div class="field" data-dialog-fields hidden>
+                        <label class="field-label" for="reset-{{.Name}}">New password</label>
+                        <input id="reset-{{.Name}}" class="field-input" type="password" name="password" minlength="8" maxlength="256" required autocomplete="new-password">
+                        <p class="field-hint">At least 8 characters</p>
+                      </div>
+                      <button class="icon-btn" type="submit" data-tooltip="Reset password" aria-label="Reset password for {{.Name}}"><i data-lucide="key-round"></i></button>
+                    </form>
+                    {{if .IsCurrent}}
+                    <button class="icon-btn danger" type="button" data-tooltip="Delete user" aria-label="Delete user {{.Name}}"
+                            data-alert-title="Delete user" data-alert="You are signed in as {{.Name}}. Sign in with another account to delete this one."><i data-lucide="trash-2"></i></button>
+                    {{else}}
+                    <form method="POST" action="/admin/users/{{.Name}}/delete"
+                          data-confirm="Delete user {{.Name}}? They can no longer sign in. This cannot be undone."
+                          data-confirm-title="Delete user" data-confirm-label="Delete user" data-confirm-danger>
+                      <input type="hidden" name="csrf" value="{{$.CSRFToken}}">
+                      <button class="icon-btn danger" type="submit" data-tooltip="Delete user" aria-label="Delete user {{.Name}}"><i data-lucide="trash-2"></i></button>
+                    </form>
+                    {{end}}
                   </div>
                 </td>
               </tr>
@@ -119,23 +67,30 @@
           </table>
         </section>
         {{else}}
-        <section class="card">
-          <h2 class="settings-section-title">Existing users</h2>
-          <p class="settings-hint">No users yet. Add one above.</p>
-        </section>
+        <section class="card empty-state">No users yet. Add one below.</section>
         {{end}}
 
+        <section class="card">
+          <h2 class="card-title">Add user</h2>
+          <form method="POST" action="/admin/users" autocomplete="off" novalidate>
+            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+            <div class="field">
+              <label class="field-label" for="new-username">Username</label>
+              <input id="new-username" class="field-input" name="username" type="text" maxlength="64" required pattern="[A-Za-z0-9._-]+" autocomplete="off" data-error="Only letters, digits, dots, dashes and underscores">
+              <p class="field-hint">Letters, digits, dot, dash and underscore, at most 64 characters</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="new-password">Password</label>
+              <input id="new-password" class="field-input" name="password" type="password" minlength="8" maxlength="256" required autocomplete="new-password">
+              <p class="field-hint">At least 8 characters</p>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Add user</button>
+            </div>
+          </form>
+        </section>
         {{end}}
       </main>
-    </div>
-  </div>
-  <script src="{{asset "/scripts/sidebar.js"}}" defer></script>
-  <script src="{{asset "/scripts/lucide.min.js"}}" defer></script>
-  <script src="{{asset "/scripts/toast.js"}}" defer></script>
-  <script src="{{asset "/scripts/tooltip.js"}}" defer></script>
-  <script src="{{asset "/scripts/dialog.js"}}" defer></script>
-  <script src="{{asset "/scripts/forms.js"}}" defer></script>
-  <script src="{{asset "/scripts/changelog-modal.js"}}" defer></script>
-  <script src="{{asset "/scripts/theme-toggle.js"}}" defer></script>
+{{template "shell-end"}}
 </body>
 </html>

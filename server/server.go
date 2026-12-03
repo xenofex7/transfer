@@ -566,6 +566,7 @@ func (s *Server) Run() {
 		fileSys = http.Dir(s.webPath)
 
 		htmlTemplates, _ = htmlTemplates.ParseGlob(filepath.Join(s.webPath, "*.html"))
+		htmlTemplates, _ = htmlTemplates.ParseGlob(filepath.Join(s.webPath, "partials", "*.html"))
 		textTemplates, _ = textTemplates.ParseGlob(filepath.Join(s.webPath, "*.txt"))
 	} else {
 		fileSys = http.FS(web.FS)

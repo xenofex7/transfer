@@ -13,7 +13,7 @@
   {{umami_script}}
 </head>
 <body>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
+  <button class="theme-toggle" type="button" aria-label="Switch theme" data-tooltip="Switch theme"><i data-lucide="monitor"></i></button>
   <nav class="top-auth" aria-label="Account">
     {{if .CurrentUser}}
       <span class="top-auth-user">{{.CurrentUser}}</span>
@@ -36,9 +36,9 @@
 
     {{if (and .SecretsEnabled (or .CurrentUser .AnonUploads))}}
     <div class="home-tabs" data-tabs>
-      <div class="nav-pill-group" role="tablist" aria-label="Files and secret">
+      <div class="nav-pill-group" role="tablist" aria-label="Files and secrets">
         <button class="category-tab is-active" type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="true" data-tab="files">Files</button>
-        <button class="category-tab" type="button" role="tab" id="tab-secret" aria-controls="panel-secret" aria-selected="false" data-tab="secret">Secret</button>
+        <button class="category-tab" type="button" role="tab" id="tab-secret" aria-controls="panel-secret" aria-selected="false" data-tab="secret">Secrets</button>
       </div>
     </div>
     {{end}}

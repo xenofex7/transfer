@@ -52,7 +52,7 @@ func (s *Server) adminUsersAddHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		s.usersFlashAndRedirect(w, r, "Invalid form submission", true)
+		s.usersFlashAndRedirect(w, r, "The form could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -62,7 +62,7 @@ func (s *Server) adminUsersAddHandler(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimSpace(r.PostForm.Get("username"))
 	pw := r.PostForm.Get("password")
 	if err := s.users.Add(name, pw); err != nil {
-		s.usersFlashAndRedirect(w, r, "Could not add user: "+err.Error(), true)
+		s.usersFlashAndRedirect(w, r, "Adding the user failed: "+err.Error(), true)
 		return
 	}
 	s.usersFlashAndRedirect(w, r, "User "+name+" added", false)
@@ -74,7 +74,7 @@ func (s *Server) adminUsersResetHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		s.usersFlashAndRedirect(w, r, "Invalid form submission", true)
+		s.usersFlashAndRedirect(w, r, "The form could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -89,7 +89,7 @@ func (s *Server) adminUsersResetHandler(w http.ResponseWriter, r *http.Request) 
 			status = http.StatusNotFound
 		}
 		s.logger.Printf("admin: reset %s: %v (%d)", name, err, status)
-		s.usersFlashAndRedirect(w, r, "Reset failed: "+err.Error(), true)
+		s.usersFlashAndRedirect(w, r, "Password reset failed: "+err.Error(), true)
 		return
 	}
 	if s.sessions != nil {
@@ -110,7 +110,7 @@ func (s *Server) adminUsersDeleteHandler(w http.ResponseWriter, r *http.Request)
 	name := mux.Vars(r)["name"]
 	current := currentUserFromRequest(r)
 	if err := s.users.Delete(name, current); err != nil {
-		s.usersFlashAndRedirect(w, r, "Delete failed: "+err.Error(), true)
+		s.usersFlashAndRedirect(w, r, "Deleting the user failed: "+err.Error(), true)
 		return
 	}
 	s.usersFlashAndRedirect(w, r, "User "+name+" deleted", false)

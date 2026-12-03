@@ -11,95 +11,66 @@
   {{theme_bootstrap}}
 </head>
 <body{{with .Flash}} data-flash="{{.}}"{{end}}{{with .FlashError}} data-flash-error="{{.}}"{{end}}>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
-  <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
-      <div class="sidebar-brand">
-        <a class="logo-link" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-        <button class="sidebar-icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close menu" data-tooltip="Close menu"><i data-lucide="x"></i></button>
-      </div>
-      <nav class="sidebar-nav">
-        <a class="sidebar-link" href="/admin/files"><i data-lucide="files"></i><span>Files</span></a>
-        <a class="sidebar-link" href="/admin/users"><i data-lucide="users"></i><span>Users</span></a>
-        <a class="sidebar-link is-active" href="/admin/settings" aria-current="page"><i data-lucide="settings"></i><span>Settings</span></a>
-        <a class="sidebar-link" href="/account"><i data-lucide="user"></i><span>Account</span></a>
-        <div class="sidebar-sep" role="separator"></div>
-        <a class="sidebar-link" href="/"><i data-lucide="upload"></i><span>Upload page</span></a>
-      </nav>
-      <div class="sidebar-foot">
-        <div class="sidebar-user">
-          <span class="sidebar-user-name" data-tooltip="{{.CurrentUser}}">{{.CurrentUser}}</span>
-          <form method="post" action="/logout" class="inline-form">
-            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <button class="sidebar-icon-btn" type="submit" data-tooltip="Sign out" aria-label="Sign out"><i data-lucide="log-out"></i></button>
-          </form>
-        </div>
-        <div class="sidebar-meta">
-          <span class="footer-version" data-changelog>{{if build_version}}{{build_version}}{{end}}</span>
-          <a class="sidebar-icon-btn" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener" data-tooltip="Source on GitHub" aria-label="Source on GitHub"><i data-lucide="git-branch"></i></a>
-        </div>
-      </div>
-    </aside>
-    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
-
-    <div class="app-main">
-      <header class="topbar">
-        <button class="topbar-menu" id="sidebar-open" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" data-tooltip="Open menu"><i data-lucide="menu"></i></button>
-        <a class="topbar-brand" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
-      </header>
-
+{{template "shell-sidebar" (shell "settings" .CurrentUser .CSRFToken)}}
       <main class="content">
         <header class="page-head">
           <h1 class="page-title">Settings</h1>
         </header>
 
         <section class="card">
-          <form method="POST" action="/admin/settings" class="settings-form" novalidate>
+          <h2 class="card-title">General</h2>
+          <form method="POST" action="/admin/settings" novalidate>
             <input type="hidden" name="csrf" value="{{.CSRFToken}}">
-            <div class="settings-field">
-              <label for="tagline" class="settings-label">Tagline</label>
-              <input id="tagline" name="tagline" type="text" maxlength="200" value="{{.Tagline}}" autocomplete="off">
-              <p class="settings-hint">Shown beneath the hostname on the homepage. Leave empty to hide.</p>
+            <div class="field">
+              <label class="field-label" for="tagline">Tagline</label>
+              <input id="tagline" class="field-input" name="tagline" type="text" maxlength="200" value="{{.Tagline}}" autocomplete="off">
+              <p class="field-hint">Shown under the hostname on all public pages. Leave empty to hide</p>
             </div>
 
-            <div class="settings-field">
-              <label for="email_contact" class="settings-label">Contact</label>
-              <input id="email_contact" name="email_contact" type="text" maxlength="200" value="{{.EmailContact}}" autocomplete="off" placeholder="ops@example.com or https://...">
-              <p class="settings-hint">Email address or https:// link (e.g. GitHub issues) for the "contact" link in the footer. Leave empty to hide.</p>
+            <div class="field">
+              <label class="field-label" for="email_contact">Contact</label>
+              <input id="email_contact" class="field-input" name="email_contact" type="text" maxlength="200" value="{{.EmailContact}}" autocomplete="off" placeholder="ops@example.com or https://...">
+              <p class="field-hint">Email address or https:// link for the contact link in the footer. Leave empty to hide</p>
             </div>
 
-            <div class="settings-field">
-              <label for="privacy_url" class="settings-label">Privacy policy</label>
-              <input id="privacy_url" name="privacy_url" type="text" maxlength="200" value="{{.PrivacyURL}}" autocomplete="off" placeholder="https://example.com/privacy">
-              <p class="settings-hint">https:// link for the "privacy" link in the footer. Leave empty to hide.</p>
+            <div class="field">
+              <label class="field-label" for="privacy_url">Privacy policy</label>
+              <input id="privacy_url" class="field-input" name="privacy_url" type="text" maxlength="200" value="{{.PrivacyURL}}" autocomplete="off" placeholder="https://example.com/privacy">
+              <p class="field-hint">https:// link for the privacy link in the footer. Leave empty to hide</p>
             </div>
 
-            <div class="settings-field">
-              <label for="theme" class="settings-label">Default theme</label>
-              <select id="theme" name="theme" class="settings-select">
+            <div class="field">
+              <label class="field-label" for="theme">Default theme</label>
+              <select id="theme" class="field-input" name="theme">
                 <option value="system" {{if eq .Theme "system"}}selected{{end}}>Follow OS preference</option>
                 <option value="dark" {{if eq .Theme "dark"}}selected{{end}}>Dark</option>
                 <option value="light" {{if eq .Theme "light"}}selected{{end}}>Light</option>
               </select>
-              <p class="settings-hint">First-visit fallback. Visitors can override per-browser via the toggle in the top-right.</p>
+              <p class="field-hint">Used on the first visit. Visitors can switch with the toggle in the top right</p>
             </div>
 
-            <div class="settings-actions">
-              <button type="submit" class="btn-primary">Save</button>
-              <button type="submit" name="reset" value="1" class="btn-secondary">Reset to defaults</button>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Save settings</button>
+              <button type="submit" class="btn-secondary" form="settings-reset">Reset to defaults</button>
             </div>
+          </form>
+          <form id="settings-reset" method="POST" action="/admin/settings" hidden
+                data-confirm="Tagline, contact, privacy link and default theme go back to their defaults."
+                data-confirm-title="Reset settings" data-confirm-label="Reset settings" data-confirm-danger>
+            <input type="hidden" name="csrf" value="{{.CSRFToken}}">
+            <input type="hidden" name="reset" value="1">
           </form>
         </section>
 
         {{if .BrandingEnabled}}
         <section class="card">
-          <h2 class="settings-section-title">Branding assets</h2>
+          <h2 class="card-title">Branding</h2>
 
           <div class="branding-grid">
             <div class="branding-slot">
-              <p class="settings-label">Logo</p>
-              <img class="branding-preview" src="{{logo_url}}" alt="Current logo preview">
-              <p class="settings-hint">PNG / JPG / SVG / WebP / GIF, max 1 MiB. Replaces the embedded logo across the whole site.</p>
+              <p class="field-label">Logo</p>
+              <img class="branding-preview" src="{{logo_url}}" alt="Current logo">
+              <p class="field-hint">PNG, JPG, SVG, WebP or GIF, at most 1 MiB. Replaces the logo on all pages</p>
               <form method="POST" action="/admin/branding/logo" enctype="multipart/form-data" class="branding-form" novalidate>
                 <input type="hidden" name="csrf" value="{{.CSRFToken}}">
                 <div class="file-picker">
@@ -107,15 +78,15 @@
                   <button type="button" class="btn-secondary file-picker-btn">Choose file</button>
                   <span class="file-picker-name">No file chosen</span>
                 </div>
-                <button type="submit" class="btn-primary">Upload</button>
-                {{if .HasLogo}}<button type="button" class="btn-secondary" data-branding-reset="logo">Reset</button>{{end}}
+                <button type="submit" class="btn-primary">Upload logo</button>
+                {{if .HasLogo}}<button type="button" class="btn-secondary" data-branding-reset="logo">Reset logo</button>{{end}}
               </form>
             </div>
 
             <div class="branding-slot">
-              <p class="settings-label">Favicon</p>
-              <img class="branding-preview branding-preview-small" src="{{favicon_url}}" alt="Current favicon preview">
-              <p class="settings-hint">ICO / PNG / SVG, max 1 MiB. Browsers may cache aggressively.</p>
+              <p class="field-label">Favicon</p>
+              <img class="branding-preview branding-preview-small" src="{{favicon_url}}" alt="Current favicon">
+              <p class="field-hint">ICO, PNG or SVG, at most 1 MiB. Browsers may keep the old icon for a while</p>
               <form method="POST" action="/admin/branding/favicon" enctype="multipart/form-data" class="branding-form" novalidate>
                 <input type="hidden" name="csrf" value="{{.CSRFToken}}">
                 <div class="file-picker">
@@ -123,8 +94,8 @@
                   <button type="button" class="btn-secondary file-picker-btn">Choose file</button>
                   <span class="file-picker-name">No file chosen</span>
                 </div>
-                <button type="submit" class="btn-primary">Upload</button>
-                {{if .HasFavicon}}<button type="button" class="btn-secondary" data-branding-reset="favicon">Reset</button>{{end}}
+                <button type="submit" class="btn-primary">Upload favicon</button>
+                {{if .HasFavicon}}<button type="button" class="btn-secondary" data-branding-reset="favicon">Reset favicon</button>{{end}}
               </form>
             </div>
           </div>
@@ -132,53 +103,31 @@
         {{end}}
 
         <section class="card">
-          <h2 class="settings-section-title">Anonymous instance heartbeat</h2>
-          <p class="settings-hint">
-            Helps the project author count how many copies of this fork are running.
-            One ping per day, sent from this server (no client/visitor tracking).
-            The payload carries only the running version - see
-            <a href="/admin/settings/heartbeat/payload" target="_blank" rel="noopener">/admin/settings/heartbeat/payload</a>
-            for the exact JSON.
-          </p>
-          <p class="settings-hint">
-            Caveat: the request necessarily reveals this server's source IP
-            to the maintainer's Umami instance. No usage, no upload data, no
-            user identifiers leave the server.
+          <h2 class="card-title">Anonymous heartbeat</h2>
+          <p class="card-intro">
+            Sends one request per day from this server so the maintainer can count running instances.
+            It carries only the running version, see the <a href="/admin/settings/heartbeat/payload" target="_blank" rel="noopener">exact payload</a>.
+            The request reveals this server's IP address to the maintainer's Umami instance. No files, file names or user names leave the server.
           </p>
 
-          <p class="heartbeat-status">
-            Status:
-            {{if .HeartbeatActive}}<span class="heartbeat-pill heartbeat-on">ON</span>{{else}}<span class="heartbeat-pill heartbeat-off">OFF</span>{{end}}
-            <span class="heartbeat-source">(source: {{.HeartbeatSource}})</span>
+          <p class="status-line">
+            {{if .HeartbeatActive}}<span class="badge badge-success">On</span>{{else}}<span class="badge">Off</span>{{end}}
+            <span class="muted">{{if eq .HeartbeatSource "env"}}Set by <code>UMAMI_HEARTBEAT</code>, unset it to change it here{{else if eq .HeartbeatSource "settings"}}Set on this page{{else}}Default{{end}}</span>
           </p>
 
-          {{if .HeartbeatLocked}}
-          <p class="settings-hint">
-            Pinned by the <code>UMAMI_HEARTBEAT</code> environment variable.
-            Unset it to re-enable the UI toggle.
-          </p>
-          {{else}}
-          <form method="POST" action="/admin/settings/heartbeat" class="settings-actions">
+          {{if not .HeartbeatLocked}}
+          <form method="POST" action="/admin/settings/heartbeat" class="form-actions">
             <input type="hidden" name="csrf" value="{{.CSRFToken}}">
             {{if .HeartbeatActive}}
-            <button type="submit" name="enabled" value="false" class="btn-secondary">Disable</button>
+            <button type="submit" name="enabled" value="false" class="btn-secondary">Disable heartbeat</button>
             {{else}}
-            <button type="submit" name="enabled" value="true" class="btn-primary">Enable</button>
+            <button type="submit" name="enabled" value="true" class="btn-primary">Enable heartbeat</button>
             {{end}}
           </form>
           {{end}}
         </section>
       </main>
-    </div>
-  </div>
-  <script src="{{asset "/scripts/sidebar.js"}}" defer></script>
-  <script src="{{asset "/scripts/lucide.min.js"}}" defer></script>
-  <script src="{{asset "/scripts/toast.js"}}" defer></script>
-  <script src="{{asset "/scripts/tooltip.js"}}" defer></script>
-  <script src="{{asset "/scripts/dialog.js"}}" defer></script>
-  <script src="{{asset "/scripts/forms.js"}}" defer></script>
-  <script src="{{asset "/scripts/changelog-modal.js"}}" defer></script>
-  <script src="{{asset "/scripts/theme-toggle.js"}}" defer></script>
+{{template "shell-end"}}
   <script src="{{asset "/scripts/settings.js"}}" defer></script>
 </body>
 </html>

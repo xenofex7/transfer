@@ -70,9 +70,9 @@ func (s *Server) adminSecretsHandler(w http.ResponseWriter, r *http.Request) {
 				ShortID:      e.ID[:8],
 				Creator:      e.Creator,
 				CreatedAt:    e.CreatedAt,
-				CreatedHuman: e.CreatedAt.Format("2006-01-02 15:04"),
+				CreatedHuman: agoLabel(e.CreatedAt),
 				ExpiresAt:    e.ExpiresAt,
-				ExpiresHuman: formatRetention(time.Until(e.ExpiresAt)),
+				ExpiresHuman: untilLabel(e.ExpiresAt),
 			})
 		}
 		data.Total = len(data.Rows)
@@ -90,7 +90,7 @@ func (s *Server) adminSecretsDeleteHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		s.secretsFlashAndRedirect(w, r, "Invalid request", true)
+		s.secretsFlashAndRedirect(w, r, "The request could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -99,7 +99,7 @@ func (s *Server) adminSecretsDeleteHandler(w http.ResponseWriter, r *http.Reques
 	}
 	id := mux.Vars(r)["id"]
 	if err := s.secrets.Delete(id); err != nil {
-		s.secretsFlashAndRedirect(w, r, "Delete failed: "+err.Error(), true)
+		s.secretsFlashAndRedirect(w, r, "Deleting the secret failed: "+err.Error(), true)
 		return
 	}
 	s.secretsFlashAndRedirect(w, r, "Secret deleted", false)

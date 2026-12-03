@@ -140,7 +140,7 @@
 
         var copy = document.createElement('button');
         copy.type = 'button';
-        copy.className = 'upload-copy';
+        copy.className = 'icon-btn';
         copy.dataset.tooltip = 'Copy link';
         copy.setAttribute('aria-label', 'Copy link');
         copy.innerHTML = '<i data-lucide="copy"></i>';
@@ -221,7 +221,7 @@
 
     var toggle = document.createElement('button');
     toggle.type = 'button';
-    toggle.className = 'upload-copy';
+    toggle.className = 'icon-btn';
     toggle.dataset.tooltip = 'Edit options';
     toggle.setAttribute('aria-label', 'Edit options');
     toggle.setAttribute('aria-expanded', 'false');

@@ -61,7 +61,7 @@ func (s *Server) adminSettingsGetHandler(w http.ResponseWriter, r *http.Request)
 
 func (s *Server) adminSettingsPostHandler(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		s.flashAndRedirect(w, r, "Invalid form submission", true)
+		s.flashAndRedirect(w, r, "The form could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -84,21 +84,21 @@ func (s *Server) adminSettingsPostHandler(w http.ResponseWriter, r *http.Request
 	next.HeartbeatEnabled = s.settings.Get().HeartbeatEnabled
 
 	if len(next.Tagline) > 200 || len(next.EmailContact) > 200 || len(next.PrivacyURL) > 200 {
-		s.flashAndRedirect(w, r, "Values must be 200 characters or fewer.", true)
+		s.flashAndRedirect(w, r, "Values must be 200 characters or fewer, shorten the field and save again", true)
 		return
 	}
 	if next.EmailContact != "" && !validContact(next.EmailContact) {
-		s.flashAndRedirect(w, r, "Contact must be an email address or an https:// link.", true)
+		s.flashAndRedirect(w, r, "Contact must be an email address or an https:// link", true)
 		return
 	}
 	if next.PrivacyURL != "" && !validHTTPSURL(next.PrivacyURL) {
-		s.flashAndRedirect(w, r, "Privacy policy must be an https:// link.", true)
+		s.flashAndRedirect(w, r, "Privacy policy must be an https:// link", true)
 		return
 	}
 
 	if err := s.settings.Set(next); err != nil {
 		s.logger.Printf("admin: settings.Set: %v", err)
-		s.flashAndRedirect(w, r, "Could not persist settings: "+err.Error(), true)
+		s.flashAndRedirect(w, r, "Saving settings failed: "+err.Error(), true)
 		return
 	}
 
@@ -145,15 +145,15 @@ func (s *Server) settingsData(r *http.Request, cfg Settings) adminSettingsData {
 // is active (the UI shows the toggle as locked in that case anyway).
 func (s *Server) adminHeartbeatHandler(w http.ResponseWriter, r *http.Request) {
 	if s.settings == nil {
-		s.flashAndRedirect(w, r, "Settings store not configured.", true)
+		s.flashAndRedirect(w, r, "Settings store is not configured, check the server log", true)
 		return
 	}
 	if s.umamiHeartbeatOverride != HeartbeatOverrideUnset {
-		s.flashAndRedirect(w, r, "Heartbeat is pinned by UMAMI_HEARTBEAT env; the UI toggle is read-only.", true)
+		s.flashAndRedirect(w, r, "Heartbeat is set by UMAMI_HEARTBEAT, unset it to change it here", true)
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		s.flashAndRedirect(w, r, "Invalid form submission", true)
+		s.flashAndRedirect(w, r, "The form could not be read, reload the page and try again", true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -167,7 +167,7 @@ func (s *Server) adminHeartbeatHandler(w http.ResponseWriter, r *http.Request) {
 	cur.HeartbeatEnabled = &val
 	if err := s.settings.Set(cur); err != nil {
 		s.logger.Printf("admin: heartbeat toggle: %v", err)
-		s.flashAndRedirect(w, r, "Could not save toggle: "+err.Error(), true)
+		s.flashAndRedirect(w, r, "Saving heartbeat setting failed: "+err.Error(), true)
 		return
 	}
 	if val {
@@ -197,12 +197,12 @@ func (s *Server) adminHeartbeatPayloadHandler(w http.ResponseWriter, _ *http.Req
 func (s *Server) adminBrandingUploadHandler(w http.ResponseWriter, r *http.Request) {
 	slot := BrandingSlot(mux.Vars(r)["slot"])
 	if s.branding == nil || s.brandingDir == "" {
-		s.flashAndRedirect(w, r, "Branding storage not configured.", true)
+		s.flashAndRedirect(w, r, "Branding storage is not configured, check the server log", true)
 		return
 	}
 
 	if err := r.ParseMultipartForm(MaxBrandingBytes + 1<<10); err != nil {
-		s.flashAndRedirect(w, r, "Could not parse upload: "+err.Error(), true)
+		s.flashAndRedirect(w, r, "Upload could not be read: "+err.Error(), true)
 		return
 	}
 	if !s.sessionCSRFValid(r) {
@@ -211,7 +211,7 @@ func (s *Server) adminBrandingUploadHandler(w http.ResponseWriter, r *http.Reque
 	}
 	file, header, err := r.FormFile("file")
 	if err != nil {
-		s.flashAndRedirect(w, r, "No file in upload.", true)
+		s.flashAndRedirect(w, r, "No file in upload, choose a file first", true)
 		return
 	}
 	defer func() { _ = file.Close() }()

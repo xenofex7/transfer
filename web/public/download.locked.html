@@ -12,7 +12,7 @@
   {{umami_script}}
 </head>
 <body>
-  <button class="theme-toggle" type="button" aria-label="Switch theme"><i data-lucide="monitor"></i></button>
+  <button class="theme-toggle" type="button" aria-label="Switch theme" data-tooltip="Switch theme"><i data-lucide="monitor"></i></button>
   <main class="page">
     <header class="preview-head">
       <a class="logo-link" href="/" aria-label="Home"><img class="logo logo-small" src="{{logo_url}}" alt=""></a>
@@ -22,23 +22,19 @@
 
     <section class="card locked-card">
       <p class="card-intro">This file needs a password. Ask the sender if you do not have it.</p>
-      <form method="post" class="card-form" novalidate>
-        <label class="field">
-          <span class="field-label">Password</span>
-          <input class="field-input" type="password" name="password" autocomplete="off" required autofocus{{if .Error}} aria-invalid="true" aria-describedby="pw-error"{{end}}>
-        </label>
+      <form method="post" novalidate>
+        <div class="field{{if .Error}} has-error{{end}}">
+          <label class="field-label" for="file-password">Password</label>
+          <input id="file-password" class="field-input" type="password" name="password" autocomplete="off" required autofocus{{if .Error}} aria-invalid="true" aria-describedby="pw-error"{{end}}>
+        </div>
         {{if .Error}}<p class="field-error" id="pw-error" role="alert">{{.Error}}</p>{{end}}
-        <button class="btn-primary" type="submit">Unlock</button>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Unlock file</button>
+        </div>
       </form>
     </section>
 
-    <footer class="footer">
-      <span class="footer-version">{{if build_version}}{{build_version}}{{end}}</span>
-      <span class="footer-mid">{{with contact_url}}<a href="{{.}}">contact</a>{{end}}{{with privacy_url}}<a href="{{.}}">privacy</a>{{end}}</span>
-      <a class="footer-link" href="https://github.com/xenofex7/transfer" target="_blank" rel="noopener">
-        <i data-lucide="git-branch"></i><span>source on github</span>
-      </a>
-    </footer>
+{{template "public-footer"}}
   </main>
   <script src="{{asset "/scripts/lucide.min.js"}}" defer></script>
   <script src="{{asset "/scripts/toast.js"}}" defer></script>

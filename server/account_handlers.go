@@ -38,28 +38,26 @@ import (
 // without a fully authenticated cookie. Mutating POSTs check the CSRF
 // token bound to the session ID.
 
-// accountPageData backs account.html. We pre-format timestamps so the
-// template stays free of any date math.
 type accountPageData struct {
-	Hostname       string
-	CurrentUser    string
-	CSRFToken      string
-	TOTPEnabled    bool
-	TOTPEnabledAt  string
-	RecoveryLeft   int
-	Tokens         []accountTokenRow
-	Flash          string
-	FlashErr       string
-	NewToken       string // displayed exactly once after creation
-	NewRecovery    []string
+	Hostname      string
+	CurrentUser   string
+	CSRFToken     string
+	TOTPEnabled   bool
+	TOTPEnabledAt time.Time
+	RecoveryLeft  int
+	Tokens        []accountTokenRow
+	Flash         string
+	FlashErr      string
+	NewToken      string // displayed exactly once after creation
+	NewRecovery   []string
 }
 
 type accountTokenRow struct {
 	ID         string
 	Name       string
-	CreatedAt  string
-	LastUsedAt string
-	ExpiresAt  string
+	CreatedAt  time.Time
+	LastUsedAt time.Time
+	ExpiresAt  time.Time
 }
 
 type totpSetupPageData struct {
@@ -99,8 +97,7 @@ func (s *Server) accountGetHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // buildAccountData reads the meta store and assembles the
-// presentation-ready struct. Times are rendered in UTC ISO-ish form;
-// the UI can localise client-side if it wants to.
+// presentation-ready struct.
 func (s *Server) buildAccountData(r *http.Request, username string) accountPageData {
 	data := accountPageData{
 		Hostname:    getURL(r, s.proxyPort).Host,
@@ -113,20 +110,20 @@ func (s *Server) buildAccountData(r *http.Request, username string) accountPageD
 	if m, ok := s.userMeta.Get(username); ok {
 		data.TOTPEnabled = m.TOTPEnabled
 		if m.TOTPEnabledAt != nil {
-			data.TOTPEnabledAt = m.TOTPEnabledAt.Format(time.RFC3339)
+			data.TOTPEnabledAt = *m.TOTPEnabledAt
 		}
 		data.RecoveryLeft = len(m.RecoveryHashes)
 		for _, tok := range m.APITokens {
 			row := accountTokenRow{
 				ID:        tok.ID,
 				Name:      tok.Name,
-				CreatedAt: tok.CreatedAt.Format(time.RFC3339),
+				CreatedAt: tok.CreatedAt,
 			}
 			if tok.LastUsedAt != nil {
-				row.LastUsedAt = tok.LastUsedAt.Format(time.RFC3339)
+				row.LastUsedAt = *tok.LastUsedAt
 			}
 			if tok.ExpiresAt != nil {
-				row.ExpiresAt = tok.ExpiresAt.Format(time.RFC3339)
+				row.ExpiresAt = *tok.ExpiresAt
 			}
 			data.Tokens = append(data.Tokens, row)
 		}
@@ -143,7 +140,7 @@ func (s *Server) account2FASetupGetHandler(w http.ResponseWriter, r *http.Reques
 	enr, err := s.startTOTPEnrollment(sess.Username)
 	if err != nil {
 		if errors.Is(err, errTOTPAlreadyEnrolled) {
-			s.flashAndBackTo(w, r, "/account", "Two-factor is already enabled. Disable it first to re-enrol.", true, "")
+			s.flashAndBackTo(w, r, "/account", "Two-factor authentication is already on, disable it first to set it up again", true, "")
 			return
 		}
 		s.logger.Printf("account: start totp: %v", err)
@@ -195,7 +192,7 @@ func (s *Server) account2FASetupPostHandler(w http.ResponseWriter, r *http.Reque
 
 	codes, err := s.finishTOTPEnrollment(sess.Username, secret, code)
 	if err != nil {
-		s.flashAndBackTo(w, r, "/account/2fa/setup", "Could not enable 2FA: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account/2fa/setup", "Enabling 2FA failed: "+err.Error(), true, "")
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
@@ -235,22 +232,22 @@ func (s *Server) account2FADisablePostHandler(w http.ResponseWriter, r *http.Req
 	switch {
 	case code != "":
 		if err := s.verifyUserTOTP(sess.Username, code); err != nil {
-			s.flashAndBackTo(w, r, "/account", "Disable failed: invalid code", true, "")
+			s.flashAndBackTo(w, r, "/account", "Disabling 2FA failed: the code is not valid, enter the current code", true, "")
 			return
 		}
 	case recovery != "":
 		if err := s.consumeRecoveryCode(sess.Username, recovery); err != nil {
-			s.flashAndBackTo(w, r, "/account", "Disable failed: invalid recovery code", true, "")
+			s.flashAndBackTo(w, r, "/account", "Disabling 2FA failed: the recovery code is not valid, check it and try again", true, "")
 			return
 		}
 	default:
 		attempt.succeeded()
-		s.flashAndBackTo(w, r, "/account", "Provide a code to confirm disabling 2FA", true, "")
+		s.flashAndBackTo(w, r, "/account", "Enter an authenticator or recovery code to disable 2FA", true, "")
 		return
 	}
 	attempt.succeeded()
 	if err := s.disableTOTP(sess.Username); err != nil {
-		s.flashAndBackTo(w, r, "/account", "Disable failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account", "Disabling 2FA failed: "+err.Error(), true, "")
 		return
 	}
 	s.flashAndBackTo(w, r, "/account", "Two-factor authentication disabled", false, "")
@@ -280,22 +277,22 @@ func (s *Server) account2FARecoveryRegenPostHandler(w http.ResponseWriter, r *ht
 	code := strings.TrimSpace(r.PostForm.Get("code"))
 	if code == "" {
 		attempt.succeeded()
-		s.flashAndBackTo(w, r, "/account", "Provide a code to regenerate recovery codes", true, "")
+		s.flashAndBackTo(w, r, "/account", "Enter an authenticator code to regenerate recovery codes", true, "")
 		return
 	}
 	if s.verifyUserTOTP(sess.Username, code) != nil {
-		s.flashAndBackTo(w, r, "/account", "Regenerate failed: invalid code", true, "")
+		s.flashAndBackTo(w, r, "/account", "Regenerating codes failed: the code is not valid, enter the current code", true, "")
 		return
 	}
 	attempt.succeeded()
 	codes, err := s.regenerateRecoveryCodes(sess.Username)
 	if err != nil {
-		s.flashAndBackTo(w, r, "/account", "Regenerate failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account", "Regenerating codes failed: "+err.Error(), true, "")
 		return
 	}
 	data := s.buildAccountData(r, sess.Username)
 	data.NewRecovery = codes
-	data.Flash = "New recovery codes generated. Save them now, they will not be shown again."
+	data.Flash = "New recovery codes generated, save them now"
 	w.Header().Set("Cache-Control", "no-store")
 	if err := htmlTemplates.ExecuteTemplate(w, "account.html", data); err != nil {
 		s.logger.Printf("account: render recovery: %v", err)
@@ -329,12 +326,12 @@ func (s *Server) accountTokenCreatePostHandler(w http.ResponseWriter, r *http.Re
 	}
 	wire, _, err := s.userMeta.CreateAPIToken(sess.Username, name, expiresAt)
 	if err != nil {
-		s.flashAndBackTo(w, r, "/account", "Token create failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account", "Creating the token failed: "+err.Error(), true, "")
 		return
 	}
 	data := s.buildAccountData(r, sess.Username)
 	data.NewToken = wire
-	data.Flash = "Token created. Copy it now, it will not be shown again."
+	data.Flash = "Token created, copy it now"
 	w.Header().Set("Cache-Control", "no-store")
 	if err := htmlTemplates.ExecuteTemplate(w, "account.html", data); err != nil {
 		s.logger.Printf("account: render token: %v", err)
@@ -357,11 +354,11 @@ func (s *Server) accountTokenDeletePostHandler(w http.ResponseWriter, r *http.Re
 	}
 	id := mux.Vars(r)["id"]
 	if id == "" {
-		s.flashAndBackTo(w, r, "/account", "Token id required", true, "")
+		s.flashAndBackTo(w, r, "/account", "Token ID missing, reload the page and try again", true, "")
 		return
 	}
 	if err := s.userMeta.DeleteAPIToken(sess.Username, id); err != nil {
-		s.flashAndBackTo(w, r, "/account", "Token delete failed: "+err.Error(), true, "")
+		s.flashAndBackTo(w, r, "/account", "Revoking the token failed: "+err.Error(), true, "")
 		return
 	}
 	s.flashAndBackTo(w, r, "/account", "Token revoked", false, "")

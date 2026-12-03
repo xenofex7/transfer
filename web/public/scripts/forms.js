@@ -37,7 +37,7 @@
       field.insertAdjacentElement('afterend', p);
       return;
     }
-    var row = input.closest('.users-inline-form, .branding-form');
+    var row = input.closest('.branding-form');
     if (row) {
       row.appendChild(p);
       return;
@@ -78,23 +78,30 @@
     input.addEventListener('change', function () { clearError(input); });
   }
 
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form || form.tagName !== 'FORM' || !form.hasAttribute('novalidate')) return;
-    var inputs = form.querySelectorAll('input[required], input[minlength], input[maxlength], input[pattern], textarea[required], textarea[minlength], textarea[maxlength], select[required]');
+  function validate(root) {
+    var inputs = root.querySelectorAll('input[required], input[minlength], input[maxlength], input[pattern], textarea[required], textarea[minlength], textarea[maxlength], select[required]');
     var firstInvalid = null;
     for (var i = 0; i < inputs.length; i++) {
       var input = inputs[i];
-      if (input.disabled) continue;
+      if (input.disabled || input.closest('[hidden]')) continue;
       var message = messageFor(input);
       if (!message) continue;
       showError(input, message);
       if (!firstInvalid) firstInvalid = input;
     }
-    if (!firstInvalid) return;
+    if (!firstInvalid) return true;
+    focusTarget(firstInvalid).focus();
+    return false;
+  }
+
+  window.forms = { validate: validate };
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM' || !form.hasAttribute('novalidate')) return;
+    if (validate(form)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    focusTarget(firstInvalid).focus();
   }, true);
 
   function humanBytes(n) {
