@@ -7,6 +7,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.3] - 2026-12-06
+
+### Changed
+- Merge the Download button, QR code and direct URL on all download and preview pages into a single share card
+- On wide screens the QR code sits next to the actions, on mobile it moves below them
+
+### Added
+- Copy button next to the direct URL, with a "Copied" tooltip and a toast
+- Image previews now also show the direct URL
+
+### Removed
+- Separate QR and URL cards along with their unused styles
+
 ## [1.11.2] - 2026-12-03
 
 ### Changed
