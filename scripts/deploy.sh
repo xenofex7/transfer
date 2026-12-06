@@ -6,10 +6,14 @@ set -euo pipefail
 #
 # Usage:
 #   ./scripts/deploy.sh           # auto-increment patch (v1.0.1 -> v1.0.2)
+#   ./scripts/deploy.sh patch     # auto-increment patch (v1.0.1 -> v1.0.2)
+#   ./scripts/deploy.sh minor     # auto-increment minor (v1.0.1 -> v1.1.0)
+#   ./scripts/deploy.sh major     # auto-increment major (v1.0.1 -> v2.0.0)
 #   ./scripts/deploy.sh v1.2.0    # explicit version
+#   -q, --quiet                   # accepted for parity; CI is always polled quietly
 #
 # Steps:
-#   1. Validate version argument or auto-increment patch
+#   1. Validate version argument or auto-increment patch/minor/major
 #   2. Check for clean working tree and current branch
 #   3. Run go vet
 #   4. Run go test -race
@@ -36,26 +40,41 @@ warn()  { echo -e "${YELLOW}[WARN]${NC}  $*"; }
 error() { echo -e "${RED}[ERROR]${NC} $*" >&2; exit 1; }
 
 # ── 1. Resolve current and target version ─────────────────
-VERSION_ARG="${1:-}"
+VERSION_ARG=""
+for arg in "$@"; do
+  case "$arg" in
+    -q|--quiet) ;;
+    -*) error "Unknown option: $arg" ;;
+    *)
+      [[ -n "$VERSION_ARG" ]] && error "Only one version argument allowed"
+      VERSION_ARG="$arg"
+      ;;
+  esac
+done
 
 # Latest tag, e.g. "v1.0.1". Empty if no tag yet.
 CURRENT_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
 CURRENT_VERSION="${CURRENT_TAG#v}"
 
-if [[ -z "$VERSION_ARG" ]]; then
+if [[ -z "$VERSION_ARG" || "$VERSION_ARG" =~ ^(patch|minor|major)$ ]]; then
+  BUMP="${VERSION_ARG:-patch}"
   if [[ -z "$CURRENT_VERSION" ]]; then
     error "No previous tag found. Pass an explicit version, e.g. v0.1.0"
   fi
   IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
-  PATCH=$((PATCH + 1))
+  case "$BUMP" in
+    patch) PATCH=$((PATCH + 1)) ;;
+    minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+    major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+  esac
   SEMVER="${MAJOR}.${MINOR}.${PATCH}"
   TAG="v${SEMVER}"
-  info "No version specified - auto-incrementing patch"
+  info "Auto-incrementing ${BUMP}"
 elif [[ "$VERSION_ARG" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
   SEMVER="${BASH_REMATCH[1]}"
   TAG="v${SEMVER}"
 else
-  error "Invalid version format: $VERSION_ARG (expected vX.Y.Z)"
+  error "Invalid version format: $VERSION_ARG (expected vX.Y.Z, patch, minor, or major)"
 fi
 
 info "Current version: ${CURRENT_TAG:-none}"
