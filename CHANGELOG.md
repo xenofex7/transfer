@@ -7,6 +7,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.4] - 2026-12-06
+
+### Added
+- Accept `patch`, `minor` and `major` arguments in `scripts/deploy.sh` to choose which part of the version gets bumped
+- Accept `-q`/`--quiet` in the deploy script to match the shared deploy template
+
+### Changed
+- Deploy script now rejects unknown options and more than one version argument
+
+### Fixed
+- Refresh the session cookie Max-Age on every authenticated request, so an active web login no longer expires 8h after sign-in
+
 ## [1.11.3] - 2026-12-06
 
 ### Changed
