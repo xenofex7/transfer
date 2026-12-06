@@ -15,3 +15,14 @@
       </a>
     </footer>
 {{end}}
+
+{{define "share-links"}}
+      <div class="share-url">
+        <code class="share-url-value">{{.URL}}</code>
+        <button class="icon-btn share-copy" type="button" data-copy="{{.URL}}" data-tooltip="Copy link" aria-label="Copy link"><i data-lucide="copy"></i></button>
+      </div>
+      <div class="share-qr">
+        <img class="qr-image" alt="QR code for the download URL" src="data:image/png;base64,{{.QRCode}}">
+        <p class="qr-caption">Scan to download on another device</p>
+      </div>
+{{end}}

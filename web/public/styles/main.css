@@ -370,13 +370,6 @@ h4 { font-family: var(--font-body); font-size: 18px; font-weight: 600; line-heig
   margin-top: var(--space-xs);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  justify-content: center;
-}
-
 /* ----- Inputs & Forms ----- */
 .field { display: block; margin: 0 0 var(--space-md); }
 [data-dialog-fields][hidden] { display: none; }
@@ -755,7 +748,6 @@ html[data-tab="secret"] #panel-secret[hidden] { display: flex; }
 .dot { margin: 0 var(--space-xs); color: var(--ink-mute); }
 
 /* ----- QR ----- */
-.card.qr,
 .secret-qr { text-align: center; }
 .secret-qr { margin-top: var(--space-md); }
 .qr-image {
@@ -777,18 +769,67 @@ html[data-tab="secret"] #panel-secret[hidden] { display: flex; }
   font-size: 13px;
 }
 
-/* ----- URL box ----- */
-.url-box .url-label {
-  margin: 0 0 var(--space-xxs);
-  color: var(--ink-mute);
-  font-size: 13px;
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
 }
-.url-box .url-value {
-  display: block;
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.share-actions > a { flex: 1 1 auto; }
+.share-url {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-xxs) var(--space-xxs) var(--space-xxs) var(--space-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+.share-url-value {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-mono);
-  font-size: 14px;
-  word-break: break-all;
-  color: var(--ink);
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-copy { flex-shrink: 0; width: 32px; height: 32px; border-color: transparent; }
+.share-qr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--hairline-soft);
+}
+.share-qr .qr-image { width: 96px; margin: 0; padding: 6px; }
+.share-qr .qr-caption { margin: 0; }
+
+@media (min-width: 600px) {
+  .share {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "qr actions" "qr url";
+    align-content: center;
+    column-gap: var(--space-xl);
+  }
+  .share-actions { grid-area: actions; align-self: end; }
+  .share-url { grid-area: url; align-self: start; }
+  .share-qr {
+    grid-area: qr;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-top: 0;
+    border-top: 0;
+    text-align: center;
+  }
+  .share-qr .qr-image { width: 160px; padding: 10px; }
+  .share-qr .qr-caption { font-size: 12px; }
 }
 
 /* ----- Prose / markdown ----- */

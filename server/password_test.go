@@ -72,7 +72,7 @@ func TestUnlockHandlerSetsCookieForPreviewAndGet(t *testing.T) {
 
 	rec = httptest.NewRecorder()
 	s.unlockHandler(rec, fileRequest("POST", path, url.Values{"password": {"s3cret"}}.Encode()))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Direct URL") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Copy link") {
 		t.Fatalf("unlock: expected the preview page, got %d", rec.Code)
 	}
 	cookies := rec.Result().Cookies()
