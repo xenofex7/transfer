@@ -88,6 +88,7 @@ func (s *Server) webAuthHandler(h http.Handler) http.HandlerFunc {
 			http.Redirect(w, r, "/login?"+loginRedirectParam+"="+next, http.StatusSeeOther)
 			return
 		}
+		setSessionCookie(w, r, sess.ID, s.sessions.idle)
 		// 2FA enforcement: a user without TOTP on a server that
 		// requires it is funnelled to the setup flow. We exempt the
 		// setup routes themselves (otherwise the redirect would loop)
@@ -121,6 +122,7 @@ func (s *Server) totpEnrolled(username string) bool {
 func (s *Server) uploadAuthHandler(h http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if sess, ok := s.sessionForRequest(r); ok {
+			setSessionCookie(w, r, sess.ID, s.sessions.idle)
 			if s.authRequireTOTP && !s.totpEnrolled(sess.Username) {
 				http.Error(w, "Two-factor setup required", http.StatusForbidden)
 				return

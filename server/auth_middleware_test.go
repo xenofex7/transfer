@@ -76,6 +76,31 @@ func TestWebAuthHandlerPassesContextUser(t *testing.T) {
 	}
 }
 
+func TestAuthHandlersRefreshSessionCookie(t *testing.T) {
+	s := &Server{sessions: newSessionStore(time.Hour, 24*time.Hour)}
+	full, _ := s.sessions.Create("alice", false)
+	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})
+
+	for name, h := range map[string]http.HandlerFunc{
+		"web":    s.webAuthHandler(inner),
+		"upload": s.uploadAuthHandler(inner),
+	} {
+		req := httptest.NewRequest("GET", "/admin/files", nil)
+		req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: full.ID})
+		rec := httptest.NewRecorder()
+		h(rec, req)
+
+		cookies := rec.Result().Cookies()
+		if len(cookies) != 1 {
+			t.Fatalf("%s: expected 1 Set-Cookie, got %d", name, len(cookies))
+		}
+		c := cookies[0]
+		if c.Name != sessionCookieName || c.Value != full.ID || c.MaxAge != int(time.Hour.Seconds()) {
+			t.Fatalf("%s: expected refreshed session cookie, got %+v", name, c)
+		}
+	}
+}
+
 func TestCurrentUserFromRequestPrefersContext(t *testing.T) {
 	req := httptest.NewRequest("GET", "/", nil)
 	req.SetBasicAuth("basic-user", "x")
