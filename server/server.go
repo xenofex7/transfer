@@ -340,6 +340,7 @@ type Server struct {
 	ipFilterOptions *IPFilterOptions
 
 	tempPath string
+	chunks   chunkStore
 
 	webPath      string
 	proxyPath    string
@@ -675,6 +676,10 @@ func (s *Server) Run() {
 	r.HandleFunc("/{action:(?:download|get|inline)}/{token}/{filename}", s.previewHandler).MatcherFunc(linkPreviewRequested).Methods("GET")
 	r.Handle("/{action:(?:download|get|inline)}/{token}/{filename}", getHandlerFn).Methods("GET")
 
+	r.HandleFunc("/upload-chunks", s.uploadAuthHandler(http.HandlerFunc(s.chunkStartHandler))).Methods("POST")
+	r.HandleFunc("/upload-chunks/{id}", s.uploadAuthHandler(http.HandlerFunc(s.chunkAppendHandler))).Methods("PUT")
+	r.HandleFunc("/upload-chunks/{id}", s.uploadAuthHandler(http.HandlerFunc(s.chunkAbortHandler))).Methods("DELETE")
+	r.HandleFunc("/upload-chunks/{id}/{filename}", s.uploadAuthHandler(http.HandlerFunc(s.chunkFinishHandler))).Methods("POST")
 	r.HandleFunc("/put/{filename}", s.uploadAuthHandler(http.HandlerFunc(s.putHandler))).Methods("PUT")
 	r.HandleFunc("/upload/{filename}", s.uploadAuthHandler(http.HandlerFunc(s.putHandler))).Methods("PUT")
 	r.HandleFunc("/{filename}", s.uploadAuthHandler(http.HandlerFunc(s.putHandler))).Methods("PUT")

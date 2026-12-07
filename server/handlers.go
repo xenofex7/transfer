@@ -726,8 +726,6 @@ func isBodyTooLarge(err error) bool {
 func (s *Server) putHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 
-	filename := sanitize(vars["filename"])
-
 	contentLength := r.ContentLength
 
 	maxSize := s.effectiveMaxUploadSize(r)
@@ -787,13 +785,19 @@ func (s *Server) putHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.storeUpload(w, r, vars["filename"], reader, contentLength)
+}
+
+func (s *Server) storeUpload(w http.ResponseWriter, r *http.Request, rawName string, reader io.Reader, contentLength int64) {
+	filename := sanitize(rawName)
+
 	if contentLength == 0 {
 		s.logger.Print("Empty content-length")
 		http.Error(w, "Could not upload empty file", http.StatusBadRequest)
 		return
 	}
 
-	contentType := mime.TypeByExtension(filepath.Ext(vars["filename"]))
+	contentType := mime.TypeByExtension(filepath.Ext(rawName))
 
 	token := token(s.randomTokenLength)
 

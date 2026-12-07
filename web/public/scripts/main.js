@@ -15,6 +15,9 @@
 
   if (!dropzone || !fileinput) return;
 
+  var CHUNK_SIZE = 50 * 1024 * 1024;
+  var CHUNK_RETRIES = 3;
+
   // ----- prompt + file picker -----
   dropzone.addEventListener('click', function (e) {
     if (e.target.closest('a, button, #uploads')) return;
@@ -93,33 +96,29 @@
     item.appendChild(bar);
     uploadList.appendChild(item);
 
-    var xhr = new XMLHttpRequest();
-    xhr.open('PUT', '/' + encodeURIComponent(file.name));
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-
+    var headers = { 'Content-Type': file.type || 'application/octet-stream' };
     var maxDays = optMaxDays && parseInt(optMaxDays.value, 10);
     if (maxDays && maxDays > 0) {
       var maxDaysCap = parseInt(optMaxDays.getAttribute('max'), 10) || 365;
       if (maxDays > maxDaysCap) maxDays = maxDaysCap;
-      xhr.setRequestHeader('Max-Days', String(maxDays));
+      headers['Max-Days'] = String(maxDays);
     }
     var maxDownloads = optMaxDownloads && parseInt(optMaxDownloads.value, 10);
     if (maxDownloads && maxDownloads > 0) {
-      xhr.setRequestHeader('Max-Downloads', String(maxDownloads));
+      headers['Max-Downloads'] = String(maxDownloads);
     }
     var password = optPassword && optPassword.value;
     if (password) {
-      xhr.setRequestHeader('X-Password', unescape(encodeURIComponent(password)));
+      headers['X-Password'] = unescape(encodeURIComponent(password));
     }
 
-    xhr.upload.addEventListener('progress', function (e) {
-      if (!e.lengthComputable) return;
-      var pct = Math.round((e.loaded / e.total) * 100);
+    function showProgress(loaded) {
+      var pct = Math.round((loaded / file.size) * 100);
       status.textContent = pct + '%';
       barFill.style.width = pct + '%';
-    });
+    }
 
-    xhr.addEventListener('load', function () {
+    function done(xhr) {
       item.removeChild(bar);
       if (xhr.status >= 200 && xhr.status < 300) {
         var url = (xhr.responseText || '').trim();
@@ -165,21 +164,76 @@
         item.classList.add('is-error');
         status.textContent = 'auth required';
         if (window.toast) window.toast.error('Auth required to upload ' + file.name);
+      } else if (xhr.status === 0) {
+        item.classList.add('is-error');
+        status.textContent = 'network error';
+        if (window.toast) window.toast.error('Network error uploading ' + file.name);
       } else {
         item.classList.add('is-error');
         status.textContent = 'failed (' + xhr.status + ')';
         if (window.toast) window.toast.error('Upload failed (' + xhr.status + '): ' + file.name);
       }
-    });
+    }
 
-    xhr.addEventListener('error', function () {
-      item.removeChild(bar);
-      item.classList.add('is-error');
-      status.textContent = 'network error';
-      if (window.toast) window.toast.error('Network error uploading ' + file.name);
-    });
+    if (file.size > CHUNK_SIZE) {
+      uploadChunked(file, headers, showProgress, done);
+    } else {
+      uploadSingle(file, headers, showProgress, done);
+    }
+  }
 
-    xhr.send(file);
+  function request(method, url, headers, body, onProgress, onDone) {
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    Object.keys(headers).forEach(function (k) { xhr.setRequestHeader(k, headers[k]); });
+    if (onProgress) {
+      xhr.upload.addEventListener('progress', function (e) {
+        if (e.lengthComputable) onProgress(e.loaded);
+      });
+    }
+    xhr.addEventListener('load', function () { onDone(xhr); });
+    xhr.addEventListener('error', function () { onDone(xhr); });
+    xhr.send(body);
+  }
+
+  function uploadSingle(file, headers, onProgress, onDone) {
+    request('PUT', '/' + encodeURIComponent(file.name), headers, file, onProgress, onDone);
+  }
+
+  function uploadChunked(file, headers, onProgress, onDone) {
+    request('POST', '/upload-chunks', {}, null, null, function (xhr) {
+      if (xhr.status !== 201) return onDone(xhr);
+      var base = '/upload-chunks/' + encodeURIComponent(xhr.responseText.trim());
+      var retries = 0;
+
+      function abort(xhr) {
+        request('DELETE', base, {}, null, null, function () {});
+        onDone(xhr);
+      }
+
+      function next(offset) {
+        if (offset >= file.size) {
+          return request('POST', base + '/' + encodeURIComponent(file.name), headers, null, null, onDone);
+        }
+        var chunk = file.slice(offset, offset + CHUNK_SIZE);
+        request('PUT', base, { 'Upload-Offset': String(offset) }, chunk, function (loaded) {
+          onProgress(offset + loaded);
+        }, function (xhr) {
+          var serverOffset = parseInt(xhr.getResponseHeader('Upload-Offset'), 10);
+          if (xhr.status === 204 || xhr.status === 409) {
+            retries = 0;
+            return next(serverOffset);
+          }
+          if ((xhr.status === 0 || xhr.status >= 500) && retries < CHUNK_RETRIES) {
+            retries++;
+            return setTimeout(function () { next(offset); }, 2000 * retries);
+          }
+          abort(xhr);
+        });
+      }
+
+      next(0);
+    });
   }
 
   function describeOptions(opts) {
