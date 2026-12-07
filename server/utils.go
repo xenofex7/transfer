@@ -238,6 +238,9 @@ func acceptsHTML(hdr http.Header) bool {
 }
 
 func formatSize(size int64) string {
+	if size < 1 {
+		return "0 B"
+	}
 	sizeFloat := float64(size)
 	base := math.Log(sizeFloat) / math.Log(1024)
 

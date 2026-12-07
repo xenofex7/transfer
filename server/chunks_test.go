@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -129,5 +130,22 @@ func TestChunkedUploadPurgesStaleUploads(t *testing.T) {
 	}
 	if left, _ := os.ReadDir(s.tempPath); len(left) != 1 {
 		t.Fatalf("temp files: got %d, want 1", len(left))
+	}
+}
+
+func TestFailedUploadLeavesNothingBehind(t *testing.T) {
+	s := chunkTestServer(t)
+	body := io.MultiReader(strings.NewReader("x"), iotest.ErrReader(io.ErrUnexpectedEOF))
+	r := httptest.NewRequest("PUT", "/probe.txt", body)
+	r.ContentLength = 50_000_000
+	r = mux.SetURLVars(r, map[string]string{"filename": "probe.txt"})
+	rec := httptest.NewRecorder()
+	s.putHandler(rec, r)
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status %d, want 500", rec.Code)
+	}
+	if entries, err := s.storage.List(context.Background()); err != nil || len(entries) != 0 {
+		t.Fatalf("storage after failed upload: %d entries, err %v", len(entries), err)
 	}
 }

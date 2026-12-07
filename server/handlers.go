@@ -826,6 +826,9 @@ func (s *Server) storeUpload(w http.ResponseWriter, r *http.Request, rawName str
 
 	if err := s.storage.Put(r.Context(), token, filename, reader, contentType, uint64(contentLength)); err != nil {
 		s.logger.Printf("Error putting new file: %s", err.Error())
+		if err := s.storage.Delete(context.WithoutCancel(r.Context()), token, filename); err != nil {
+			s.logger.Printf("Error removing partial upload %s/%s: %s", token, filename, err.Error())
+		}
 		http.Error(w, "Could not save file", http.StatusInternalServerError)
 		return
 	}

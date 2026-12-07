@@ -197,3 +197,15 @@ func TestPreviewHandlerRendersTextWithoutPadding(t *testing.T) {
 		t.Fatalf("preview contains NUL padding")
 	}
 }
+
+func TestAdminFilesHandlerListsEmptyFile(t *testing.T) {
+	srv, store := adminTestServer(t)
+	seedFile(t, store, "CCC333", "empty.txt", "", metadata{ContentType: "text/plain", MaxDownloads: -1})
+
+	rec := httptest.NewRecorder()
+	srv.adminFilesHandler(rec, httptest.NewRequest(http.MethodGet, "/admin/files", nil))
+
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "empty.txt") {
+		t.Fatalf("status %d, want 200 listing empty.txt", rec.Code)
+	}
+}

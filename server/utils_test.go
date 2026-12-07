@@ -32,3 +32,17 @@ func TestAcceptsHTML(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatSize(t *testing.T) {
+	cases := map[int64]string{
+		0:       "0 B",
+		1:       "1 B",
+		1536:    "1.5 KB",
+		5 << 30: "5 GB",
+	}
+	for size, want := range cases {
+		if got := formatSize(size); got != want {
+			t.Errorf("formatSize(%d) = %q, want %q", size, got, want)
+		}
+	}
+}
