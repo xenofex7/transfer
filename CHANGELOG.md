@@ -7,6 +7,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.6] - 2026-12-07
+
+### Fixed
+- Match logo size and position on the login page to the upload page
+
 ## [1.11.5] - 2026-12-07
 
 ### Added
