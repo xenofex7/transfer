@@ -7,6 +7,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.7] - 2026-12-07
+
+### Fixed
+- Prevent the admin file list from crashing when it contains empty files
+
 ## [1.11.6] - 2026-12-07
 
 ### Fixed
