@@ -157,6 +157,7 @@
 /* ----- Reset ----- */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+html { overflow-y: scroll; }
 body {
   background: var(--canvas);
   color: var(--ink-soft);
@@ -245,7 +246,13 @@ h4 { font-family: var(--font-body); font-size: 18px; font-weight: 600; line-heig
   object-fit: contain;
   margin: 0;
 }
-.logo-link { display: inline-block; }
+.logo-link {
+  display: block;
+  width: fit-content;
+  max-width: min(420px, 80%);
+  margin: 0 auto;
+}
+.logo-link .logo { max-width: 100%; }
 
 /* Logo asset swap for dark surfaces */
 :root[data-theme="dark"] .logo[src*="/images/logo.png"],
