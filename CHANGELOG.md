@@ -7,6 +7,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.5] - 2026-12-07
+
+### Added
+- Upload files above 50 MB in 50 MiB chunks so they pass Cloudflare's 100 MB request limit
+- Add `/upload-chunks` endpoints to start, append, finish and abort a chunked upload
+- Retry failed chunks and resume from the offset the server reports
+- Drop chunked uploads after one hour without activity
+
 ## [1.11.4] - 2026-12-06
 
 ### Added
