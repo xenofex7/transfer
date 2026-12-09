@@ -45,7 +45,7 @@
 
     {{if (or .CurrentUser .AnonUploads)}}
     <div id="panel-files" role="tabpanel" aria-labelledby="tab-files" data-tab-panel="files">
-    <section class="card dropzone" id="dropzone" tabindex="0" aria-label="Drop files to upload">
+    <section class="card dropzone" id="dropzone" tabindex="0" aria-label="Drop files to upload"{{if .UploadLimitBytes}} data-max-bytes="{{.UploadLimitBytes}}" data-too-large="{{if .CurrentUser}}Uploads are limited to {{.UploadLimit}}.{{else}}Guest uploads are limited to {{.UploadLimit}}.{{if .LoginEnabled}} Sign in to upload bigger files.{{end}}{{end}}"{{end}}>
       <input type="file" id="fileinput" multiple hidden>
       <p class="dropzone-prompt">
         <span class="dropzone-default">Drop files here, or <button type="button" class="link" id="browse">browse</button></span>

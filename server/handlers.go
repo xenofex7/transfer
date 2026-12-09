@@ -400,6 +400,15 @@ func (s *Server) viewHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	maxDaysLimit := int(s.authUploadTTL.Hours() / 24)
 
+	uploadLimitBytes := s.maxUploadSize
+	if s.anonUploads && currentUser == "" {
+		uploadLimitBytes = s.anonMaxUploadSize
+	}
+	uploadLimit := ""
+	if uploadLimitBytes > 0 {
+		uploadLimit = formatSize(uploadLimitBytes)
+	}
+
 	cfg := s.settings.Get()
 	data := struct {
 		Hostname      string
@@ -424,6 +433,9 @@ func (s *Server) viewHandler(w http.ResponseWriter, r *http.Request) {
 
 		SecretsEnabled  bool
 		SecretRetention string
+
+		UploadLimitBytes int64
+		UploadLimit      string
 	}{
 		hostname,
 		webAddress,
@@ -446,6 +458,8 @@ func (s *Server) viewHandler(w http.ResponseWriter, r *http.Request) {
 		maxDaysLimit,
 		s.secrets != nil,
 		formatRetention(secretTTLFor(currentUser)),
+		uploadLimitBytes,
+		uploadLimit,
 	}
 
 	w.Header().Set("Vary", "Accept")

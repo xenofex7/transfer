@@ -17,6 +17,8 @@
 
   var CHUNK_SIZE = 50 * 1024 * 1024;
   var CHUNK_RETRIES = 3;
+  var maxBytes = parseInt(dropzone.getAttribute('data-max-bytes'), 10) || 0;
+  var tooLargeMessage = dropzone.getAttribute('data-too-large') || 'File is too large.';
 
   // ----- prompt + file picker -----
   dropzone.addEventListener('click', function (e) {
@@ -96,6 +98,18 @@
     item.appendChild(bar);
     uploadList.appendChild(item);
 
+    function showTooLarge() {
+      item.classList.add('is-error');
+      status.textContent = 'too large';
+      if (window.toast) window.toast.error(file.name + ': ' + tooLargeMessage);
+    }
+
+    if (maxBytes > 0 && file.size > maxBytes) {
+      item.removeChild(bar);
+      showTooLarge();
+      return;
+    }
+
     var headers = { 'Content-Type': file.type || 'application/octet-stream' };
     var maxDays = optMaxDays && parseInt(optMaxDays.value, 10);
     if (maxDays && maxDays > 0) {
@@ -164,6 +178,8 @@
         item.classList.add('is-error');
         status.textContent = 'auth required';
         if (window.toast) window.toast.error('Auth required to upload ' + file.name);
+      } else if (xhr.status === 413) {
+        showTooLarge();
       } else if (xhr.status === 0) {
         item.classList.add('is-error');
         status.textContent = 'network error';
