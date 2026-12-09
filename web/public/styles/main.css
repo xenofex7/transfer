@@ -1173,7 +1173,7 @@ html[data-tab="secret"] #panel-secret[hidden] { display: flex; }
 }
 .icon-btn:hover { color: var(--ink); border-color: var(--ink); }
 .icon-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.icon-btn.is-copied { color: var(--success); border-color: var(--success); }
+.icon-btn.is-copied { color: var(--ink); border-color: var(--ink); }
 .icon-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--ink); }
 .icon-btn.danger { color: var(--danger); }
 .icon-btn.danger:hover { color: var(--on-primary); background: var(--danger); border-color: var(--danger); }
