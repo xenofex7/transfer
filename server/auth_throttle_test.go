@@ -117,7 +117,7 @@ func TestLoginThrottleHoldsUnderConcurrency(t *testing.T) {
 			defer wg.Done()
 			rec := loginAttempt(a, "203.0.113.7:1000", "alice", "wrong")
 			for _, c := range rec.Result().Cookies() {
-				if c.Name == "auth_flash_err" && strings.Contains(c.Value, "Invalid credentials") {
+				if c.Name == "auth_flash_err" && strings.Contains(c.Value, "Wrong username or password") {
 					mu.Lock()
 					checked++
 					mu.Unlock()

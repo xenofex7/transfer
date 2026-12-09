@@ -128,7 +128,7 @@
         return;
       }
       if (!cryptoAvailable()) {
-        if (window.toast) window.toast.error('Secrets need a secure context (HTTPS)');
+        if (window.toast) window.toast.error('Secrets only work over a secure connection. Open this page with https:// and try again');
         return;
       }
       createBtn.disabled = true;
@@ -139,8 +139,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ciphertext: enc.ciphertext })
           }).then(function (res) {
-            if (res.status === 401) throw userError('Sign in to create secrets');
-            if (!res.ok) throw userError('Could not create secret (' + res.status + ')');
+            if (res.status === 401) throw userError('Your session has ended. Sign in again to create secrets');
+            if (!res.ok) throw userError('The secret could not be created (error ' + res.status + '). Try again in a few minutes');
             return res.json();
           }).then(function (data) {
             urlOut.textContent = data.url + '#' + enc.keyFragment;
@@ -151,7 +151,7 @@
           });
         })
         .catch(function (err) {
-          if (window.toast) window.toast.error((err && err.userMessage) || 'Could not create secret');
+          if (window.toast) window.toast.error((err && err.userMessage) || 'The secret could not be created. The server could not be reached, check your internet connection and try again');
         })
         .then(function () { createBtn.disabled = false; });
     });
@@ -196,21 +196,21 @@
         return;
       }
       if (!cryptoAvailable()) {
-        fail('Your browser cannot decrypt this secret here (needs HTTPS and WebCrypto).');
+        fail('This secret cannot be opened here. Open the link with https:// in an up-to-date browser.');
         return;
       }
       revealBtn.disabled = true;
       fetch('/secret/' + encodeURIComponent(id) + '/reveal', { method: 'POST' })
         .then(function (res) {
           if (res.status === 404) throw userError('This secret is no longer available - it has been viewed already or expired.');
-          if (!res.ok) throw userError('Could not fetch secret (' + res.status + ')');
+          if (!res.ok) throw userError('The secret could not be loaded (error ' + res.status + '). Try again in a few minutes.');
           return res.json();
         })
         .then(function (data) {
           return new Promise(function (resolve) {
             resolve(decryptText(data.ciphertext, keyFragment));
           }).catch(function () {
-            throw userError('Could not decrypt this secret: the key in the link does not match.');
+            throw userError('This secret cannot be opened: the link is incomplete or was changed. Ask the sender for the full link.');
           });
         })
         .then(function (text) {
@@ -227,7 +227,7 @@
             fail(err.userMessage);
           } else {
             revealBtn.disabled = false;
-            fail('Could not reach the server. Try again.');
+            fail('The server could not be reached. Check your internet connection and try again.');
           }
         });
     });

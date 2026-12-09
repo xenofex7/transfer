@@ -18,7 +18,7 @@
   var CHUNK_SIZE = 50 * 1024 * 1024;
   var CHUNK_RETRIES = 3;
   var maxBytes = parseInt(dropzone.getAttribute('data-max-bytes'), 10) || 0;
-  var tooLargeMessage = dropzone.getAttribute('data-too-large') || 'File is too large.';
+  var tooLargeMessage = dropzone.getAttribute('data-too-large') || 'The file is too large for this server';
 
   // ----- prompt + file picker -----
   dropzone.addEventListener('click', function (e) {
@@ -98,15 +98,15 @@
     item.appendChild(bar);
     uploadList.appendChild(item);
 
-    function showTooLarge() {
+    function showFailure(label, reason) {
       item.classList.add('is-error');
-      status.textContent = 'too large';
-      if (window.toast) window.toast.error(file.name + ': ' + tooLargeMessage);
+      status.textContent = label;
+      if (window.toast) window.toast.error(file.name + ' was not uploaded. ' + reason);
     }
 
     if (maxBytes > 0 && file.size > maxBytes) {
       item.removeChild(bar);
-      showTooLarge();
+      showFailure('too large', tooLargeMessage);
       return;
     }
 
@@ -175,19 +175,17 @@
           });
         }
       } else if (xhr.status === 401) {
-        item.classList.add('is-error');
-        status.textContent = 'auth required';
-        if (window.toast) window.toast.error('Auth required to upload ' + file.name);
+        showFailure('sign-in required', 'Your session has ended. Sign in again and repeat the upload');
       } else if (xhr.status === 413) {
-        showTooLarge();
+        showFailure('too large', tooLargeMessage);
+      } else if (xhr.status === 429) {
+        showFailure('try later', 'Too many uploads in a short time. Wait a minute and try again');
       } else if (xhr.status === 0) {
-        item.classList.add('is-error');
-        status.textContent = 'network error';
-        if (window.toast) window.toast.error('Network error uploading ' + file.name);
+        showFailure('no connection', 'The server could not be reached. Check your internet connection and try again');
+      } else if (xhr.status >= 500) {
+        showFailure('failed', 'The server could not save the file (error ' + xhr.status + '). Try again in a few minutes');
       } else {
-        item.classList.add('is-error');
-        status.textContent = 'failed (' + xhr.status + ')';
-        if (window.toast) window.toast.error('Upload failed (' + xhr.status + '): ' + file.name);
+        showFailure('failed', 'Something went wrong (error ' + xhr.status + '). Reload the page and try again');
       }
     }
 
@@ -388,7 +386,9 @@
         if (!res.ok) {
           var plain = (res.headers.get('Content-Type') || '').indexOf('text/plain') === 0;
           return (plain ? res.text() : Promise.resolve('')).then(function (text) {
-            throw new Error(text.trim() || 'HTTP ' + res.status);
+            var err = new Error(text.trim());
+            err.status = res.status;
+            throw err;
           });
         }
         opts = next;
@@ -397,12 +397,19 @@
         toggle.focus();
         if (window.toast) window.toast.success('Options saved');
       }).catch(function (err) {
-        if (window.toast) window.toast.error('Could not save options (' + err.message + ')');
+        if (window.toast) window.toast.error(optionsErrorMessage(err));
       }).then(function () { save.disabled = false; });
     });
   }
 
   // ----- helpers -----
+  function optionsErrorMessage(err) {
+    if (!err.status) return 'Options not saved. The server could not be reached, check your internet connection and try again';
+    if (err.status === 404) return 'Options not saved. The file no longer exists, it was deleted or has expired';
+    if (err.status < 500 && err.message) return 'Options not saved. ' + err.message;
+    return 'Options not saved (error ' + err.status + '). Try again in a few minutes';
+  }
+
   function shortenUrl(url) {
     try {
       var u = new URL(url);

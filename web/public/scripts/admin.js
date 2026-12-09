@@ -170,12 +170,12 @@
           if (window.toast) window.toast.success('Deleted ' + name);
         } else {
           btn.disabled = false;
-          if (window.toast) window.toast.error('Delete failed (HTTP ' + resp.status + '). Reload the page and try again');
+          if (window.toast) window.toast.error(name + ' was not deleted (error ' + resp.status + '). Reload the page and try again');
         }
       })
       .catch(function () {
         btn.disabled = false;
-        if (window.toast) window.toast.error('Delete failed: network error. Check the connection and try again');
+        if (window.toast) window.toast.error(name + ' was not deleted. The server could not be reached, check your internet connection and try again');
       });
   }
 
@@ -272,11 +272,11 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }).then(function (resp) {
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (!resp.ok) throw new Error('error ' + resp.status);
       if (window.toast) window.toast.success('Options saved');
       setTimeout(function () { window.location.reload(); }, 600);
     }).catch(function (err) {
-      if (window.toast) window.toast.error('Saving options failed (' + err.message + '). Reload the page and try again');
+      if (window.toast) window.toast.error(err.message.indexOf('error ') === 0 ? 'Options not saved (' + err.message + '). Reload the page and try again' : 'Options not saved. The server could not be reached, check your internet connection and try again');
     });
   }
 

@@ -114,7 +114,7 @@ func (s *Server) loginPostHandler(w http.ResponseWriter, r *http.Request) {
 		// Sleep a beat to flatten the timing signal between
 		// missing-user and wrong-password.
 		time.Sleep(100 * time.Millisecond)
-		s.flashAndBackTo(w, r, "/login", "Invalid credentials", true, next)
+		s.flashAndBackTo(w, r, "/login", "Wrong username or password", true, next)
 		return
 	}
 	attempt.succeeded()
@@ -224,7 +224,7 @@ func (s *Server) loginTOTPPostHandler(w http.ResponseWriter, r *http.Request) {
 			s.abortMFA(w, r, sess.ID)
 			return
 		}
-		s.flashAndBackTo(w, r, totpDest, "Invalid code", true, next)
+		s.flashAndBackTo(w, r, totpDest, "The code is not valid, enter the current code from your authenticator app", true, next)
 		return
 	}
 	throttled.succeeded()
@@ -396,7 +396,7 @@ func csrfCheck(presented, sessionID string) bool {
 	return hmac.Equal(a, b)
 }
 
-const invalidFormToken = "Invalid form token, reload the page and try again"
+const invalidFormToken = "The page has expired, reload it and try again"
 
 func (s *Server) sessionCSRFValid(r *http.Request) bool {
 	sess, ok := s.sessionForRequest(r)

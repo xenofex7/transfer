@@ -20,7 +20,7 @@
             }
             r.text().then(function (t) { window.toast.error('Reset failed: ' + t.trim() + '. Reload the page and try again'); });
           })
-          .catch(function (e) { window.toast.error('Reset failed: network error. Check the connection and try again'); });
+          .catch(function (e) { window.toast.error('Reset failed. The server could not be reached, check your internet connection and try again'); });
       });
     });
   });

@@ -1155,11 +1155,11 @@ func (s *Server) uploadOptionsHandler(w http.ResponseWriter, r *http.Request) {
 		MaxDays      *int    `json:"maxDays"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		http.Error(w, "The request could not be read, reload the page and try again", http.StatusBadRequest)
 		return
 	}
 	if req.Password != nil && len(*req.Password) > maxUploadPassLen {
-		http.Error(w, "Password too long", http.StatusBadRequest)
+		http.Error(w, fmt.Sprintf("The password is too long, use at most %d characters", maxUploadPassLen), http.StatusBadRequest)
 		return
 	}
 
