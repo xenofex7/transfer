@@ -7,6 +7,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-09
+
+### Added
+- Reject uploads that exceed the size limit before sending and show a message with the limit
+
+### Changed
+- Rewrite error messages in plain language for non-technical users
+- Mark changelog groups with a coloured dot instead of colouring the label text
+- Use the neutral ink colour for the copied state of icon buttons
+
 ## [1.11.7] - 2026-12-07
 
 ### Fixed
