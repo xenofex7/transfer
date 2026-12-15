@@ -7,6 +7,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-15
+
+### Changed
+- Build the Docker image with Go 1.27.5 on Alpine 3.25 (previously Go 1.26.10 on Alpine 3.24), and run the CI test matrix on Go 1.27.5 to match
+- Update Go dependencies, including gorilla/mux 1.8.1, gorilla/handlers 1.5.2, bluemonday 1.0.27, go-htpasswd 1.2.5, urfave/cli 2.27.7 and golang.org/x/crypto 0.61.0
+- Pin GitHub Actions in the CI workflows to fixed versions and update them
+
+### Fixed
+- Update golang.org/x/net to v0.64.0 for a security fix (now at v0.65.0)
+- Write the Go and Alpine base image tags directly in the Dockerfile, so automated updates no longer produce image tags that do not exist
+
 ## [1.12.0] - 2026-12-09
 
 ### Added
