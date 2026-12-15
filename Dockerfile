@@ -1,9 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG GO_VERSION=1.26.10
-ARG ALPINE_VERSION=3.24
-
-FROM golang:${GO_VERSION}-alpine${ALPINE_VERSION} AS build
+FROM golang:1.26.10-alpine AS build
 
 ARG VERSION=dev
 
@@ -22,7 +19,7 @@ RUN CGO_ENABLED=0 go build \
     -o /out/transfersh \
     ./
 
-FROM alpine:${ALPINE_VERSION} AS final
+FROM alpine:3.24 AS final
 
 ARG VERSION=dev
 ARG VCS_REF=unknown
